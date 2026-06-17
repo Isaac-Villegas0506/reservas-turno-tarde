@@ -129,7 +129,7 @@ export function AdminDashboardClient({
 
       <main className="max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col gap-stack-lg lg:gap-8">
         {/* Nav Links */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button
             onClick={() => router.push('/admin/dashboard/reservas')}
             className="bg-surface border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:bg-surface-container transition-colors text-left"
@@ -148,6 +148,16 @@ export function AdminDashboardClient({
             <div>
               <p className="text-body-md font-semibold text-on-surface">Bloqueos</p>
               <p className="text-label-sm text-secondary">Bloquear fechas</p>
+            </div>
+          </button>
+          <button
+            onClick={() => router.push('/admin/dashboard/reportes')}
+            className="bg-surface border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:bg-surface-container transition-colors text-left"
+          >
+            <span className="material-symbols-outlined text-[#0B7A3E] text-[24px]">bar_chart</span>
+            <div>
+              <p className="text-body-md font-semibold text-on-surface">Reportes</p>
+              <p className="text-label-sm text-secondary">Estadísticas mensuales</p>
             </div>
           </button>
         </div>
