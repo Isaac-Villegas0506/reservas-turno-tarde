@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { crearBloqueo, editarBloqueo, eliminarBloqueo } from '@/lib/actions/bloqueos';
 import { Bloqueo } from '@/types';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { MOTIVOS_BLOQUEO } from '@/lib/schedule';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -17,6 +18,7 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
   const [showForm, setShowForm] = useState(false);
   const [editingBloqueo, setEditingBloqueo] = useState<Bloqueo | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [bloqueoToDelete, setBloqueoToDelete] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -64,11 +66,16 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('¿Eliminar este bloqueo?')) return;
-    setDeletingId(id);
-    await eliminarBloqueo(id);
+  const handleDelete = (id: string) => {
+    setBloqueoToDelete(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!bloqueoToDelete) return;
+    setDeletingId(bloqueoToDelete);
+    await eliminarBloqueo(bloqueoToDelete);
     setDeletingId(null);
+    setBloqueoToDelete(null);
     router.refresh();
   };
 
@@ -82,7 +89,18 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6]">
+    <>
+      <ConfirmModal
+        isOpen={!!bloqueoToDelete}
+        title="Eliminar bloqueo"
+        message="¿Estás seguro de que deseas eliminar este bloqueo? Las aulas volverán a estar disponibles para reserva."
+        confirmText="Eliminar"
+        isDestructive={true}
+        onConfirm={confirmDelete}
+        onCancel={() => setBloqueoToDelete(null)}
+      />
+
+      <div className="min-h-screen bg-[#F8F8F6]">
       {/* Header */}
       <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
@@ -221,5 +239,6 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
         )}
       </main>
     </div>
+    </>
   );
 }

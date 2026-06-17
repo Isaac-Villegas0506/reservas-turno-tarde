@@ -106,9 +106,16 @@ export function AdminDashboardClient({
       {/* Header Admin */}
       <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
         <div className="max-w-[1200px] mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-headline-lg-mobile font-extrabold text-primary">Panel Admin</h1>
-            <p className="text-body-md text-secondary mt-0.5 capitalize">{fechaHoy}</p>
+          <div className="flex items-center gap-3">
+            <img 
+              src="/logopl.png" 
+              alt="Logo AIP" 
+              className="w-10 h-10 object-contain" 
+            />
+            <div>
+              <h1 className="text-headline-lg-mobile font-extrabold text-primary">Panel Admin</h1>
+              <p className="text-body-md text-secondary mt-0.5 capitalize">{fechaHoy}</p>
+            </div>
           </div>
           <button
             onClick={handleLogout}

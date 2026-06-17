@@ -11,15 +11,15 @@ const config: Config = {
     extend: {
       colors: {
         // Tokens institucionales
-        primary: '#D9B300',
+        primary: '#4F46E5',
         'on-primary': '#ffffff',
-        'primary-container': '#D9B300',
+        'primary-container': '#4F46E5',
         'on-primary-container': '#ffffff',
-        'primary-fixed': '#FFF2CC',
-        'primary-fixed-dim': '#FFE566',
-        'on-primary-fixed': '#332A00',
-        'on-primary-fixed-variant': '#B89300',
-        'inverse-primary': '#FFF2CC',
+        'primary-fixed': '#E0E7FF',
+        'primary-fixed-dim': '#C7D2FE',
+        'on-primary-fixed': '#312E81',
+        'on-primary-fixed-variant': '#4338CA',
+        'inverse-primary': '#E0E7FF',
 
         secondary: '#0B7A3E',
         'on-secondary': '#ffffff',

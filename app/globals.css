@@ -13,15 +13,15 @@
   --font-family-display: 'Inter', sans-serif;
 
   /* Colores — Tokens Institucionales */
-  --color-primary: #D9B300;
+  --color-primary: #4F46E5;
   --color-on-primary: #ffffff;
-  --color-primary-container: #D9B300; /* Dorado para botones */
+  --color-primary-container: #4F46E5;
   --color-on-primary-container: #ffffff;
-  --color-primary-fixed: #FFF2CC;
-  --color-primary-fixed-dim: #FFE566;
-  --color-on-primary-fixed: #332A00;
-  --color-on-primary-fixed-variant: #B89300;
-  --color-inverse-primary: #FFF2CC;
+  --color-primary-fixed: #E0E7FF;
+  --color-primary-fixed-dim: #C7D2FE;
+  --color-on-primary-fixed: #312E81;
+  --color-on-primary-fixed-variant: #4338CA;
+  --color-inverse-primary: #E0E7FF;
 
   --color-secondary: #0B7A3E;
   --color-on-secondary: #ffffff;
@@ -140,9 +140,9 @@ body {
   opacity: 0.75;
 }
 .slot-selected {
-  background-color: #FFF2CC;
-  border: 2px solid #D9B300;
-  box-shadow: 0 4px 12px rgba(217, 179, 0, 0.2);
+  background-color: #E0E7FF;
+  border: 2px solid #4F46E5;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
 }
 
 /* Chip components */

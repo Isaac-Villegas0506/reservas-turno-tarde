@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { eliminarReserva, editarReserva } from '@/lib/actions/reservas';
 import { Reserva } from '@/types';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { GRADOS, SECCIONES, HORARIOS } from '@/lib/schedule';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -110,6 +111,7 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
   const router = useRouter();
   const [editingReserva, setEditingReserva] = useState<Reserva | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [reservaToDelete, setReservaToDelete] = useState<string | null>(null);
   const [localFilters, setLocalFilters] = useState(filters);
 
   const handleFilter = () => {
@@ -122,11 +124,16 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
     router.push(`/admin/dashboard/reservas?${params.toString()}`);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('¿Eliminar esta reserva?')) return;
-    setDeletingId(id);
-    await eliminarReserva(id);
+  const handleDelete = (id: string) => {
+    setReservaToDelete(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!reservaToDelete) return;
+    setDeletingId(reservaToDelete);
+    await eliminarReserva(reservaToDelete);
     setDeletingId(null);
+    setReservaToDelete(null);
     router.refresh();
   };
 
@@ -148,6 +155,16 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
           onSave={handleEdit}
         />
       )}
+
+      <ConfirmModal
+        isOpen={!!reservaToDelete}
+        title="Eliminar reserva"
+        message="¿Estás seguro de que deseas eliminar esta reserva? Esta acción no se puede deshacer."
+        confirmText="Eliminar"
+        isDestructive={true}
+        onConfirm={confirmDelete}
+        onCancel={() => setReservaToDelete(null)}
+      />
 
       <div className="min-h-screen bg-[#F8F8F6]">
         {/* Header */}
