@@ -132,6 +132,7 @@ export function ReportesClient() {
   const exportToExcel = () => {
     if (!data || !data.reservasDetalle) return;
     
+    // Hoja 1: Detalle de Reservas
     const formattedData = data.reservasDetalle.map(r => ({
       'Fecha': r.fecha,
       'Hora': HORARIOS.find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
@@ -140,10 +141,21 @@ export function ReportesClient() {
       'Grado': r.grado,
       'Sección': r.seccion
     }));
+    const wsDetalle = XLSX.utils.json_to_sheet(formattedData);
 
-    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    // Hoja 2: Resumen por Grado (Listo para gráfico)
+    const resumenGrados = GRADOS.map(g => ({ 'Grado': g, 'Total Reservas': data.porGrado[g] || 0 }));
+    const wsGrados = XLSX.utils.json_to_sheet(resumenGrados);
+
+    // Hoja 3: Resumen por Sección (Listo para gráfico)
+    const resumenSecciones = SECCIONES.map(s => ({ 'Sección': s, 'Total Reservas': data.porSeccion[s] || 0 }));
+    const wsSecciones = XLSX.utils.json_to_sheet(resumenSecciones);
+
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Reservas");
+    XLSX.utils.book_append_sheet(workbook, wsDetalle, "Detalle Reservas");
+    XLSX.utils.book_append_sheet(workbook, wsGrados, "Grafico_Grados");
+    XLSX.utils.book_append_sheet(workbook, wsSecciones, "Grafico_Secciones");
+    
     XLSX.writeFile(workbook, `Reporte_AIP_${MESES[mesActual - 1]}_${anioActual}.xlsx`);
   };
 
@@ -165,10 +177,75 @@ export function ReportesClient() {
     doc.text(`Periodo: ${MESES[mesActual - 1]} ${anioActual}`, 14, 30);
     doc.text(`Total de reservas: ${data.totalMes}`, pageWidth - 14, 30, { align: 'right' });
 
-    // Subheader
+    // --- GRÁFICOS DIBUJADOS MANUALMENTE ---
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(14);
-    doc.text("Detalle de Reservas", 14, 50);
+    
+    // Títulos de Gráficos
+    doc.text("Uso por Grado", 14, 50);
+    doc.text("Uso por Sección", pageWidth / 2 + 5, 50);
+    
+    let currentY = 60;
+    const maxGrado = Math.max(...GRADOS.map(g => data.porGrado[g] || 0), 1);
+    const maxSecc = Math.max(...SECCIONES.map(s => data.porSeccion[s] || 0), 1);
+    const barMaxWidth = (pageWidth / 2) - 40; // Ancho máximo de la barra
+    
+    doc.setFontSize(10);
+    
+    // Como Grados y Secciones no tienen la misma longitud, iteramos sobre el máximo
+    const rowsCount = Math.max(GRADOS.length, SECCIONES.length);
+    
+    for (let i = 0; i < rowsCount; i++) {
+      // Dibujar Grado (Izquierda)
+      if (i < GRADOS.length) {
+        const g = GRADOS[i];
+        const count = data.porGrado[g] || 0;
+        const barWidth = (count / maxGrado) * barMaxWidth;
+        
+        doc.text(g, 14, currentY + 4);
+        
+        // Fondo gris claro
+        doc.setFillColor(237, 237, 249);
+        doc.rect(30, currentY, barMaxWidth, 6, 'F');
+        
+        // Barra de color
+        if (barWidth > 0) {
+          doc.setFillColor(79, 70, 229);
+          doc.rect(30, currentY, barWidth, 6, 'F');
+        }
+        
+        doc.text(count.toString(), 30 + barMaxWidth + 3, currentY + 4);
+      }
+      
+      // Dibujar Sección (Derecha)
+      if (i < SECCIONES.length) {
+        const s = SECCIONES[i];
+        const count = data.porSeccion[s] || 0;
+        const barWidth = (count / maxSecc) * barMaxWidth;
+        const xOffset = pageWidth / 2 + 5;
+        
+        doc.text(s, xOffset, currentY + 4);
+        
+        // Fondo gris claro
+        doc.setFillColor(237, 237, 249);
+        doc.rect(xOffset + 15, currentY, barMaxWidth, 6, 'F');
+        
+        // Barra de color
+        if (barWidth > 0) {
+          doc.setFillColor(11, 122, 62); // Verde para las secciones
+          doc.rect(xOffset + 15, currentY, barWidth, 6, 'F');
+        }
+        
+        doc.text(count.toString(), xOffset + 15 + barMaxWidth + 3, currentY + 4);
+      }
+      
+      currentY += 8;
+    }
+
+    // Subheader Tabla
+    const tableStartY = currentY + 10;
+    doc.setFontSize(14);
+    doc.text("Detalle de Reservas", 14, tableStartY);
 
     // Table Data
     const tableData = data.reservasDetalle.map(r => [
@@ -180,11 +257,11 @@ export function ReportesClient() {
     ]);
 
     autoTable(doc, {
-      startY: 55,
+      startY: tableStartY + 5,
       head: [['Fecha', 'Hora', 'Aula', 'Docente', 'Grado/Secc']],
       body: tableData,
       theme: 'grid',
-      headStyles: { fillColor: [11, 122, 62] }, // Secondary Green #0B7A3E
+      headStyles: { fillColor: [79, 70, 229] }, // Indigo #4F46E5
       alternateRowStyles: { fillColor: [248, 248, 246] },
       styles: { fontSize: 10, cellPadding: 3 }
     });
