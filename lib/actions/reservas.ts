@@ -143,7 +143,6 @@ export async function crearReservas(input: {
       return { success: false, error: 'Error BD: ' + error.message };
     }
 
-    revalidatePath('/');
     return { success: true, data: data || [] };
   } catch (error) {
     console.error('Error al crear reserva:', error);

@@ -44,12 +44,23 @@ export function ReservationSheet({
     },
   });
 
-  // Keep form synced with props
+  // Keep form synced with props and reset state when opening
   useEffect(() => {
     setValue('horas', selectedSlots);
     setValue('aula_id', aulaId);
     setValue('fecha', format(fecha, 'yyyy-MM-dd'));
-  }, [selectedSlots, aulaId, fecha, setValue]);
+    
+    // Reset success/error messages if the modal is opening for a new selection
+    if (selectedSlots.length > 0) {
+      setSuccessMsg('');
+      setErrorMsg('');
+      reset({
+        aula_id: aulaId,
+        horas: selectedSlots,
+        fecha: format(fecha, 'yyyy-MM-dd'),
+      });
+    }
+  }, [selectedSlots, aulaId, fecha, setValue, reset]);
 
   const selectedGrado = watch('grado');
   const selectedSeccion = watch('seccion');
