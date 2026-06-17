@@ -25,12 +25,13 @@ export default function AdminLoginPage() {
       if (result.success) {
         router.push('/admin/dashboard');
         router.refresh();
+        // No cambiamos isLoading a false para que se mantenga cargando mientras redirige
       } else {
         setError(result.error || 'Contraseña incorrecta');
+        setIsLoading(false);
       }
     } catch {
       setError('Error de conexión');
-    } finally {
       setIsLoading(false);
     }
   };
