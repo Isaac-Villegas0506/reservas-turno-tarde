@@ -74,11 +74,11 @@ export async function crearReservas(input: {
 
     const { fecha, aula_id, horas, docente, grado, seccion } = validated.data;
 
-    // Verificar que no sea fecha pasada
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const fechaDate = new Date(fecha + 'T00:00:00');
-    if (fechaDate < today) {
+    // Verificar que no sea fecha pasada (Ajustando a hora local aprox UTC-5)
+    const now = new Date();
+    const todayISO = new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString().split('T')[0];
+    
+    if (fecha < todayISO) {
       return { success: false, error: 'No se pueden reservar fechas pasadas' };
     }
 
@@ -88,6 +88,7 @@ export async function crearReservas(input: {
     }
 
     // Verificar fin de semana
+    const fechaDate = new Date(fecha + 'T00:00:00');
     const diaSemana = fechaDate.getDay();
     if (diaSemana === 0 || diaSemana === 6) {
       return { success: false, error: 'No se pueden reservar fines de semana' };
@@ -137,7 +138,10 @@ export async function crearReservas(input: {
       .insert(reservasACrear)
       .select();
 
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase Insert Error:', error);
+      return { success: false, error: 'Error BD: ' + error.message };
+    }
 
     revalidatePath('/');
     return { success: true, data: data || [] };

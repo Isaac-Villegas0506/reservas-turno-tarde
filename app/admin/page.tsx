@@ -40,13 +40,12 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo/Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary-container flex items-center justify-center mx-auto mb-4">
-            <span
-              className="material-symbols-outlined text-[32px] text-on-primary-container"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              admin_panel_settings
-            </span>
+          <div className="w-20 h-20 rounded-2xl bg-white border border-outline-variant flex items-center justify-center mx-auto mb-4 overflow-hidden">
+            <img 
+              src="/logopl.png" 
+              alt="Logo AIP" 
+              className="w-16 h-16 object-contain" 
+            />
           </div>
           <h1 className="text-headline-lg font-bold text-on-surface">Panel Admin</h1>
           <p className="text-body-md text-secondary mt-1">Reserva de Aulas AIP</p>

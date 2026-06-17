@@ -12,25 +12,25 @@
   --font-family-headline-lg-mobile: 'Inter', sans-serif;
   --font-family-display: 'Inter', sans-serif;
 
-  /* Colores — Tokens Material You exactos del diseño */
-  --color-primary: #004ac6;
+  /* Colores — Tokens Institucionales */
+  --color-primary: #D9B300;
   --color-on-primary: #ffffff;
-  --color-primary-container: #2563eb;
-  --color-on-primary-container: #eeefff;
-  --color-primary-fixed: #dbe1ff;
-  --color-primary-fixed-dim: #b4c5ff;
-  --color-on-primary-fixed: #00174b;
-  --color-on-primary-fixed-variant: #003ea8;
-  --color-inverse-primary: #b4c5ff;
+  --color-primary-container: #D9B300; /* Dorado para botones */
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #FFF2CC;
+  --color-primary-fixed-dim: #FFE566;
+  --color-on-primary-fixed: #332A00;
+  --color-on-primary-fixed-variant: #B89300;
+  --color-inverse-primary: #FFF2CC;
 
-  --color-secondary: #505f76;
+  --color-secondary: #0B7A3E;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #d0e1fb;
-  --color-on-secondary-container: #54647a;
-  --color-secondary-fixed: #d3e4fe;
-  --color-secondary-fixed-dim: #b7c8e1;
-  --color-on-secondary-fixed: #0b1c30;
-  --color-on-secondary-fixed-variant: #38485d;
+  --color-secondary-container: #E6F4EA;
+  --color-on-secondary-container: #086231;
+  --color-secondary-fixed: #CEEAD6;
+  --color-secondary-fixed-dim: #A8DAB5;
+  --color-on-secondary-fixed: #04391C;
+  --color-on-secondary-fixed-variant: #086231;
 
   --color-tertiary: #943700;
   --color-on-tertiary: #ffffff;
@@ -41,10 +41,10 @@
   --color-on-tertiary-fixed: #360f00;
   --color-on-tertiary-fixed-variant: #7d2d00;
 
-  --color-error: #ba1a1a;
+  --color-error: #D92D20;
   --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-error-container: #FEE4E2;
+  --color-on-error-container: #7A271A;
 
   --color-surface: #faf8ff;
   --color-on-surface: #191b23;
@@ -128,21 +128,21 @@ body {
 
 /* Slot states */
 .slot-available {
-  background-color: #DCFCE7;
-  border: 1px solid #86EFAC;
+  background-color: #E6F4EA;
+  border: 1px solid #A8DAB5;
 }
 .slot-available:hover {
-  background-color: #bbf7d0;
+  background-color: #CEEAD6;
 }
 .slot-reserved {
-  background-color: #FEF2F2;
-  border: 1px solid #FECACA;
+  background-color: #FEE4E2;
+  border: 1px solid #FDA29B;
   opacity: 0.75;
 }
 .slot-selected {
-  background-color: #EFF6FF;
-  border: 2px solid #2563eb;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  background-color: #FFF2CC;
+  border: 2px solid #D9B300;
+  box-shadow: 0 4px 12px rgba(217, 179, 0, 0.2);
 }
 
 /* Chip components */
@@ -161,9 +161,9 @@ body {
   background-color: #ededf9;
 }
 .chip-selected {
-  background-color: #d0e1fb;
-  border-color: #d0e1fb;
-  color: #54647a;
+  background-color: #E6F4EA;
+  border-color: #0B7A3E;
+  color: #086231;
   font-weight: 600;
 }
 

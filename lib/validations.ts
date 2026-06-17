@@ -8,8 +8,7 @@ export const reservaSchema = z.object({
   docente: z
     .string()
     .min(3, 'El nombre debe tener al menos 3 caracteres')
-    .max(100, 'El nombre es demasiado largo')
-    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s.'()-]+$/, 'El nombre solo puede contener letras'),
+    .max(100, 'El nombre es demasiado largo'),
   grado: z.enum(GRADOS).refine((v) => GRADOS.includes(v as typeof GRADOS[number]), {
     message: 'Selecciona un grado',
   }),

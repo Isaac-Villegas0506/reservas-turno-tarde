@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,6 +33,7 @@ export function ReservationSheet({
     handleSubmit,
     setValue,
     watch,
+    reset,
     formState: { errors },
   } = useForm<ReservaFormData>({
     resolver: zodResolver(reservaSchema),
@@ -42,6 +43,13 @@ export function ReservationSheet({
       fecha: format(fecha, 'yyyy-MM-dd'),
     },
   });
+
+  // Keep form synced with props
+  useEffect(() => {
+    setValue('horas', selectedSlots);
+    setValue('aula_id', aulaId);
+    setValue('fecha', format(fecha, 'yyyy-MM-dd'));
+  }, [selectedSlots, aulaId, fecha, setValue]);
 
   const selectedGrado = watch('grado');
   const selectedSeccion = watch('seccion');

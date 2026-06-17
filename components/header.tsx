@@ -21,11 +21,18 @@ export function Header({ fecha }: HeaderProps) {
       style={{ borderBottom: '1px solid #E5E7EB' }}
     >
       <div className="flex justify-between items-start w-full max-w-[1200px] mx-auto">
-        <div>
-          <h1 className="text-headline-lg-mobile font-extrabold text-primary">
-            Reserva de Aulas AIP
-          </h1>
-          <p className="text-body-md text-secondary mt-1">{fechaCapitalizada}</p>
+        <div className="flex items-center gap-3">
+          <img 
+            src="/logopl.png" 
+            alt="Logo AIP" 
+            className="w-12 h-12 object-contain" 
+          />
+          <div>
+            <h1 className="text-headline-lg-mobile font-extrabold text-primary">
+              Reserva de Aulas AIP
+            </h1>
+            <p className="text-body-md text-secondary mt-1">{fechaCapitalizada}</p>
+          </div>
         </div>
       </div>
     </header>
