@@ -3,9 +3,12 @@
 import { useState, useEffect, useCallback, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { getReportesData, ReporteDatos } from '@/lib/actions/reportes';
-import { GRADOS, SECCIONES } from '@/lib/schedule';
+import { GRADOS, SECCIONES, HORARIOS } from '@/lib/schedule';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 function StatCard({
   icon,
@@ -126,6 +129,69 @@ export function ReportesClient() {
     setAnioActual(nueva.getFullYear());
   };
 
+  const exportToExcel = () => {
+    if (!data || !data.reservasDetalle) return;
+    
+    const formattedData = data.reservasDetalle.map(r => ({
+      'Fecha': r.fecha,
+      'Hora': HORARIOS.find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
+      'Aula': `Aula AIP ${r.aula_id}`,
+      'Docente': r.docente,
+      'Grado': r.grado,
+      'Sección': r.seccion
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Reservas");
+    XLSX.writeFile(workbook, `Reporte_AIP_${MESES[mesActual - 1]}_${anioActual}.xlsx`);
+  };
+
+  const exportToPDF = () => {
+    if (!data || !data.reservasDetalle) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.width;
+    
+    // Header
+    doc.setFillColor(79, 70, 229); // Indigo #4F46E5
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.text("Reporte de Aulas AIP", 14, 20);
+    
+    doc.setFontSize(12);
+    doc.text(`Periodo: ${MESES[mesActual - 1]} ${anioActual}`, 14, 30);
+    doc.text(`Total de reservas: ${data.totalMes}`, pageWidth - 14, 30, { align: 'right' });
+
+    // Subheader
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(14);
+    doc.text("Detalle de Reservas", 14, 50);
+
+    // Table Data
+    const tableData = data.reservasDetalle.map(r => [
+      r.fecha,
+      HORARIOS.find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
+      `Aula ${r.aula_id}`,
+      r.docente,
+      `${r.grado} "${r.seccion}"`
+    ]);
+
+    autoTable(doc, {
+      startY: 55,
+      head: [['Fecha', 'Hora', 'Aula', 'Docente', 'Grado/Secc']],
+      body: tableData,
+      theme: 'grid',
+      headStyles: { fillColor: [11, 122, 62] }, // Secondary Green #0B7A3E
+      alternateRowStyles: { fillColor: [248, 248, 246] },
+      styles: { fontSize: 10, cellPadding: 3 }
+    });
+
+    doc.save(`Reporte_AIP_${MESES[mesActual - 1]}_${anioActual}.pdf`);
+  };
+
   return (
     <div className="min-h-screen bg-[#F8F8F6]">
       <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
@@ -145,42 +211,64 @@ export function ReportesClient() {
 
       <main className="max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col gap-stack-lg lg:gap-8 pb-12">
         
-        {/* Controles */}
-        <div className="bg-surface border border-outline-variant rounded-xl p-4 lg:p-6 flex flex-col lg:flex-row gap-6 justify-between items-center">
-          <div className="flex items-center gap-3 w-full lg:w-auto">
-            <select 
-              value={mesActual} 
-              onChange={(e) => setMesActual(Number(e.target.value))}
-              className="h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer flex-1 lg:w-48"
-            >
-              {MESES.map((mes, index) => (
-                <option key={index} value={index + 1}>{mes}</option>
-              ))}
-            </select>
-            <select 
-              value={anioActual} 
-              onChange={(e) => setAnioActual(Number(e.target.value))}
-              className="h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer w-24"
-            >
-              {[2024, 2025, 2026].map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
+        {/* Controles y Exportación */}
+        <div className="bg-surface border border-outline-variant rounded-xl p-4 lg:p-6 flex flex-col gap-4">
+          <div className="flex flex-col lg:flex-row gap-6 justify-between items-center">
+            <div className="flex items-center gap-3 w-full lg:w-auto">
+              <select 
+                value={mesActual} 
+                onChange={(e) => setMesActual(Number(e.target.value))}
+                className="h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer flex-1 lg:w-48"
+              >
+                {MESES.map((mes, index) => (
+                  <option key={index} value={index + 1}>{mes}</option>
+                ))}
+              </select>
+              <select 
+                value={anioActual} 
+                onChange={(e) => setAnioActual(Number(e.target.value))}
+                className="h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer w-24"
+              >
+                {[2024, 2025, 2026].map(a => <option key={a} value={a}>{a}</option>)}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end bg-[#F3F4F6] p-1 rounded-xl">
+              <button 
+                onClick={handlePrevWeek}
+                className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+              </button>
+              <span className="text-label-md font-medium text-on-surface whitespace-nowrap px-2">
+                Semana del {format(startOfWeek(semanaActual, { weekStartsOn: 1 }), "d 'de' MMM", { locale: es })}
+              </span>
+              <button 
+                onClick={handleNextWeek}
+                className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end bg-[#F3F4F6] p-1 rounded-xl">
-            <button 
-              onClick={handlePrevWeek}
-              className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+          {/* Botones de Exportación */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant/30">
+            <button
+              onClick={exportToExcel}
+              disabled={isPending || !data || data.totalMes === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-[#107C41] text-white rounded-lg text-label-md font-medium hover:bg-[#0c5c30] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+              <span className="material-symbols-outlined text-[18px]">table</span>
+              Exportar Excel
             </button>
-            <span className="text-label-md font-medium text-on-surface whitespace-nowrap px-2">
-              Semana del {format(startOfWeek(semanaActual, { weekStartsOn: 1 }), "d 'de' MMM", { locale: es })}
-            </span>
-            <button 
-              onClick={handleNextWeek}
-              className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+            <button
+              onClick={exportToPDF}
+              disabled={isPending || !data || data.totalMes === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-[#D92D20] text-white rounded-lg text-label-md font-medium hover:bg-[#b01e14] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+              Exportar PDF
             </button>
           </div>
         </div>

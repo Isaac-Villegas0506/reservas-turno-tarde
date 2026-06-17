@@ -14,6 +14,9 @@ export interface ReporteDatos {
   totalSemana: number;
   porGradoSemana: Record<string, number>;
   porSeccionSemana: Record<string, number>;
+  
+  // Detalle crudo para exportación
+  reservasDetalle: any[];
 }
 
 export async function getReportesData(mes: number, anio: number, inicioSemanaISO: string, finSemanaISO: string): Promise<ActionResult<ReporteDatos>> {
@@ -78,7 +81,8 @@ export async function getReportesData(mes: number, anio: number, inicioSemanaISO
         porSeccion,
         totalSemana,
         porGradoSemana,
-        porSeccionSemana
+        porSeccionSemana,
+        reservasDetalle: data
       }
     };
 
