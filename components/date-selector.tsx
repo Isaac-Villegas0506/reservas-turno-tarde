@@ -36,8 +36,8 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
     const currentWeekStart = startOfWeek(today, { weekStartsOn: 1 });
     const targetWeekStart = addDays(currentWeekStart, weekOffset * 7);
     
-    // Mostramos de lunes a domingo (7 días)
-    return Array.from({ length: 7 }, (_, i) => addDays(targetWeekStart, i));
+    // Mostramos de lunes a viernes (5 días)
+    return Array.from({ length: 5 }, (_, i) => addDays(targetWeekStart, i));
   }, [today, weekOffset]);
 
   const handlePrevWeek = () => setWeekOffset(w => w - 1);
@@ -83,7 +83,7 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
               key={date.toISOString()}
               whileTap={{ scale: 0.92 }}
               onClick={() => !isPast && onDateChange(date)}
-              className={`snap-start shrink-0 flex flex-col items-center justify-center w-[calc(100%/7-0.4rem)] lg:w-14 h-16 rounded-xl transition-all duration-200 ${
+              className={`snap-start shrink-0 flex flex-col items-center justify-center w-[calc(100%/5-0.4rem)] lg:w-16 h-16 rounded-xl transition-all duration-200 ${
                 isSelected
                   ? 'bg-primary-container text-on-primary-container shadow-md'
                   : isPast
