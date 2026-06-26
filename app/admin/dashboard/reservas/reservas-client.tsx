@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { eliminarReserva, editarReserva } from '@/lib/actions/reservas';
 import { Reserva } from '@/types';
 import { ConfirmModal } from '@/components/confirm-modal';
-import { GRADOS, SECCIONES, HORARIOS } from '@/lib/schedule';
+import { GRADOS, SECCIONES, getAllHorarios } from '@/lib/schedule';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -144,7 +144,7 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
   };
 
   const getHoraLabel = (hora: number) =>
-    HORARIOS.find((h) => h.hora === hora)?.label || `Hora ${hora}`;
+    getAllHorarios().find((h) => h.hora === hora)?.label || `Hora ${hora}`;
 
   return (
     <>

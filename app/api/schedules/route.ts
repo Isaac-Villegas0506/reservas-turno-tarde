@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
-import { HORARIOS } from '@/lib/schedule';
+import { getAllHorarios } from '@/lib/schedule';
 import { esFeriado } from '@/lib/holidays';
 
 export async function GET(request: Request) {
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
     // Aulas ID 1 (AIP 1) y ID 2 (AIP 2)
     const aulas = [1, 2].map((aulaId) => {
       const reservasAula = reservas?.filter(r => r.aula_id === aulaId) || [];
-      const horariosDisponibilidad = HORARIOS.map(slot => {
+      const horariosDisponibilidad = getAllHorarios().map(slot => {
         const reserva = reservasAula.find(r => r.hora === slot.hora);
         return {
           ...slot,

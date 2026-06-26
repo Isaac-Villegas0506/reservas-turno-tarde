@@ -30,6 +30,7 @@ export interface SlotHorario {
 
 export type SlotEstado = 'disponible' | 'reservado' | 'seleccionado';
 
+export type Turno = 'mañana' | 'tarde';
 export interface ReservaInput {
   fecha: string;
   aula_id: number;

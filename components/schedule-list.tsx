@@ -3,8 +3,8 @@
 import { Fragment } from 'react';
 
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { HORARIOS, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
-import { Reserva } from '@/types';
+import { HORARIOS_MANANA, HORARIOS_TARDE, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
+import { Reserva, Turno } from '@/types';
 import { ScheduleSlot } from './schedule-slot';
 
 interface ScheduleListProps {
@@ -12,6 +12,7 @@ interface ScheduleListProps {
   selectedSlots: number[];
   isBlocked: boolean;
   aulaKey: string; // Para re-animar al cambiar aula/fecha
+  turno?: Turno;
   onToggleSlot: (hora: number) => void;
 }
 
@@ -35,6 +36,7 @@ export function ScheduleList({
   selectedSlots,
   isBlocked,
   aulaKey,
+  turno = 'mañana',
   onToggleSlot,
 }: ScheduleListProps) {
   const reservasPorHora = reservas.reduce(
@@ -44,6 +46,9 @@ export function ScheduleList({
     },
     {} as Record<number, Reserva>
   );
+
+  const activeHorarios = turno === 'mañana' ? HORARIOS_MANANA : HORARIOS_TARDE;
+  const activeRecreo = turno === 'mañana' ? RECREO_DESPUES_DE_HORA.manana : RECREO_DESPUES_DE_HORA.tarde;
 
   return (
     <AnimatePresence mode="wait">
@@ -55,23 +60,22 @@ export function ScheduleList({
         exit={{ opacity: 0, transition: { duration: 0.15 } }}
         className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-3 pb-24 lg:pb-0"
       >
-        {HORARIOS.map((slot) => {
-          const showRecreo = slot.hora === RECREO_DESPUES_DE_HORA + 1;
+        {activeHorarios.map((slot) => {
+          const showRecreo = slot.hora === activeRecreo + 1;
 
           return (
             <Fragment key={slot.hora}>
-              {/* Divisor de Recreo */}
               {showRecreo && (
                 <motion.div
-                  key={`recreo-${slot.hora}`}
                   variants={itemVariants}
-                  className="col-span-1 lg:col-span-2 flex items-center justify-center py-2 opacity-50 my-1"
+                  className="col-span-1 lg:col-span-2 bg-[#FEE2E2] rounded-xl p-3 flex flex-col md:flex-row items-center justify-center gap-2 border border-[#FCA5A5]"
                 >
-                  <div className="h-px bg-outline-variant flex-1" />
-                  <span className="text-label-sm text-secondary px-3 uppercase tracking-wider">
-                    Recreo
+                  <span className="material-symbols-outlined text-[#DC2626]">
+                    restaurant
                   </span>
-                  <div className="h-px bg-outline-variant flex-1" />
+                  <p className="text-sm font-semibold text-[#B91C1C]">
+                    RECREO
+                  </p>
                 </motion.div>
               )}
 

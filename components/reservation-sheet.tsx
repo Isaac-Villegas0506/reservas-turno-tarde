@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { GRADOS, HORARIOS, SECCIONES } from '@/lib/schedule';
+import { GRADOS, getAllHorarios, SECCIONES } from '@/lib/schedule';
 import { reservaSchema, ReservaFormData } from '@/lib/validations';
 import { crearReservas } from '@/lib/actions/reservas';
 import { format } from 'date-fns';
@@ -66,7 +66,7 @@ export function ReservationSheet({
   const selectedSeccion = watch('seccion');
 
   const slotsText = selectedSlots
-    .map((h) => HORARIOS.find((s) => s.hora === h)?.label)
+    .map((h) => getAllHorarios().find((s) => s.hora === h)?.label)
     .filter(Boolean)
     .join(', ');
 

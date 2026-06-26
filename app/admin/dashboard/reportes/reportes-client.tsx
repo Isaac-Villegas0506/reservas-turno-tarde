@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { getReportesData, ReporteDatos } from '@/lib/actions/reportes';
-import { GRADOS, SECCIONES, HORARIOS } from '@/lib/schedule';
+import { GRADOS, SECCIONES, getAllHorarios } from '@/lib/schedule';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
@@ -135,7 +135,7 @@ export function ReportesClient() {
     // Hoja 1: Detalle de Reservas
     const formattedData = data.reservasDetalle.map(r => ({
       'Fecha': r.fecha,
-      'Hora': HORARIOS.find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
+      'Hora': getAllHorarios().find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
       'Aula': `Aula AIP ${r.aula_id}`,
       'Docente': r.docente,
       'Grado': r.grado,
@@ -250,7 +250,7 @@ export function ReportesClient() {
     // Table Data
     const tableData = data.reservasDetalle.map(r => [
       r.fecha,
-      HORARIOS.find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
+      getAllHorarios().find(h => h.hora === r.hora)?.label || `${r.hora}:00`,
       `Aula ${r.aula_id}`,
       r.docente,
       `${r.grado} "${r.seccion}"`

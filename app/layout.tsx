@@ -16,8 +16,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Reserva de Aulas AIP',
-  description: 'Sistema de reserva de Aulas de Innovación Pedagógica',
+  title: 'Turno Mañana',
+  description: 'Sistema de reserva de aulas de innovación pedagógica.',
 };
 
 export default function RootLayout({

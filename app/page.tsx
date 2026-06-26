@@ -9,10 +9,11 @@ import { ScheduleList } from '@/components/schedule-list';
 import { ReservationSheet } from '@/components/reservation-sheet';
 import { BottomNav } from '@/components/bottom-nav';
 import { HolidayBanner, BlockedBanner } from '@/components/holiday-banner';
+import { HorariosAIP } from '@/components/horarios-aip';
 import { getReservasPorFechaYAula } from '@/lib/actions/reservas';
 import { getBloqueoByFecha } from '@/lib/actions/bloqueos';
 import { getFeriado } from '@/lib/holidays';
-import { Reserva, Bloqueo } from '@/types';
+import { Reserva, Bloqueo, Turno } from '@/types';
 
 export default function Home() {
   const today = new Date();
@@ -23,6 +24,7 @@ export default function Home() {
   const [selectedSlots, setSelectedSlots] = useState<number[]>([]);
   const [reservas, setReservas] = useState<Reserva[]>([]);
   const [bloqueo, setBloqueo] = useState<Bloqueo | null>(null);
+  const [turno, setTurno] = useState<Turno>('mañana');
   const [isPending, startTransition] = useTransition();
 
   const fechaStr = format(selectedDate, 'yyyy-MM-dd');
@@ -49,6 +51,13 @@ export default function Home() {
     setSelectedSlots([]);
   }, [fechaStr, selectedAula, loadData]);
 
+  useEffect(() => {
+    const savedTurno = localStorage.getItem('aip_turno');
+    if (savedTurno === 'mañana' || savedTurno === 'tarde') {
+      setTurno(savedTurno);
+    }
+  }, []);
+
   const handleDateChange = (date: Date) => {
     setSelectedDate(date);
     setSelectedSlots([]);
@@ -57,6 +66,12 @@ export default function Home() {
   const handleAulaChange = (aula: number) => {
     setSelectedAula(aula);
     setSelectedSlots([]);
+  };
+
+  const handleTurnoChange = (newTurno: Turno) => {
+    setTurno(newTurno);
+    setSelectedSlots([]);
+    localStorage.setItem('aip_turno', newTurno);
   };
 
   const handleToggleSlot = (hora: number) => {
@@ -79,7 +94,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen pb-20 lg:pb-0 bg-[#F8F8F6]">
-      <Header fecha={selectedDate} />
+      <Header fecha={selectedDate} turno={turno} onChangeTurno={handleTurnoChange} />
 
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col lg:flex-row gap-stack-lg lg:gap-8">
         
@@ -128,12 +143,14 @@ export default function Home() {
                 selectedSlots={selectedSlots}
                 isBlocked={isDayBlocked}
                 aulaKey={aulaKey}
+                turno={turno}
                 onToggleSlot={handleToggleSlot}
               />
             </div>
           )}
         </div>
       </main>
+
 
       {/* Bottom Sheet de reserva */}
       <ReservationSheet
