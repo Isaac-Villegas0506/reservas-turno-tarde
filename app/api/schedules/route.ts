@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
-import { getAllHorarios } from '@/lib/schedule';
+import { getAllHorarios, HORARIOS_MANANA, HORARIOS_TARDE } from '@/lib/schedule';
 import { esFeriado } from '@/lib/holidays';
 
 export async function GET(request: Request) {
@@ -80,18 +80,28 @@ export async function GET(request: Request) {
     // Aulas ID 1 (AIP 1) y ID 2 (AIP 2)
     const aulas = [1, 2].map((aulaId) => {
       const reservasAula = reservas?.filter(r => r.aula_id === aulaId) || [];
-      const horariosDisponibilidad = getAllHorarios().map(slot => {
+      
+      const mapSlot = (slot: any) => {
         const reserva = reservasAula.find(r => r.hora === slot.hora);
         return {
           ...slot,
           estado: reserva ? 'reservado' : 'disponible',
+          reserva: reserva || null,
         };
-      });
+      };
+
+      const horarios_manana = HORARIOS_MANANA.map(mapSlot);
+      const horarios_tarde = HORARIOS_TARDE.map(mapSlot);
+      const horariosDisponibilidad = getAllHorarios().map(mapSlot);
 
       return {
         aula_id: aulaId,
         nombre: `AIP ${aulaId}`,
-        horarios: horariosDisponibilidad
+        horarios: horariosDisponibilidad,
+        turnos: {
+          manana: horarios_manana,
+          tarde: horarios_tarde
+        }
       };
     });
 
