@@ -20,8 +20,8 @@ export function Header({ fecha, turno = 'mañana', onChangeTurno }: HeaderProps)
 
   return (
     <header
-      className="bg-surface text-primary sticky top-0 z-40 flex flex-col justify-center px-container-padding py-stack-md w-full"
-      style={{ borderBottom: '1px solid #E5E7EB' }}
+      className="bg-[#098709] text-white sticky top-0 z-40 flex flex-col justify-center px-container-padding py-stack-md w-full"
+      style={{ borderBottom: '1px solid #098709' }}
     >
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full max-w-[1200px] mx-auto gap-4 md:gap-0">
         <div className="flex items-center gap-3">
@@ -31,10 +31,10 @@ export function Header({ fecha, turno = 'mañana', onChangeTurno }: HeaderProps)
             className="w-10 h-10 md:w-12 md:h-12 object-contain" 
           />
           <div>
-            <h1 className="text-headline-lg-mobile font-extrabold text-primary flex items-center gap-2 leading-tight">
+            <h1 className="text-headline-lg-mobile font-extrabold text-white flex items-center gap-2 leading-tight">
               Turno {turno === 'mañana' ? 'Mañana' : 'Tarde'}
             </h1>
-            <p className="text-sm md:text-body-md text-secondary mt-0.5 md:mt-1">{fechaCapitalizada}</p>
+            <p className="text-sm md:text-body-md text-white/90 mt-0.5 md:mt-1">{fechaCapitalizada}</p>
           </div>
         </div>
 

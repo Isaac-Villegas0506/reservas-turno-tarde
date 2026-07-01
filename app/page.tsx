@@ -93,7 +93,7 @@ export default function Home() {
   const aulaKey = `${selectedAula}-${fechaStr}`;
 
   return (
-    <div className="flex flex-col min-h-screen pb-20 lg:pb-0 bg-[#F8F8F6]">
+    <div className="flex flex-col min-h-screen pb-20 lg:pb-0 bg-[#B3F2B3]">
       <Header fecha={selectedDate} turno={turno} onChangeTurno={handleTurnoChange} />
 
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col lg:flex-row gap-stack-lg lg:gap-8">
