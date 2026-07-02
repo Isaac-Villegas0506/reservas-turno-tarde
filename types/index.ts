@@ -13,6 +13,10 @@ export interface Reserva {
   grado: string;
   seccion: string;
   created_at: string;
+  solicitud_pendiente?: {
+    solicitante: string;
+    created_at: string;
+  } | null;
 }
 
 export interface Bloqueo {

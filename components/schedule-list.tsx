@@ -16,6 +16,7 @@ interface ScheduleListProps {
   turno?: Turno;
   onToggleSlot: (hora: number) => void;
   onRequestDelete?: (reserva: Reserva) => void;
+  onViewPendingRequest?: (reserva: Reserva) => void;
 }
 
 const containerVariants: Variants = {
@@ -39,6 +40,7 @@ export function ScheduleList({
   turno = APP_TURNO,
   onToggleSlot,
   onRequestDelete,
+  onViewPendingRequest,
 }: ScheduleListProps) {
   const reservasPorHora = reservas.reduce(
     (acc, reserva) => {
@@ -77,7 +79,7 @@ export function ScheduleList({
                 </motion.div>
               )}
 
-              <motion.div variants={itemVariants}>
+              <motion.div variants={itemVariants} className="h-full">
                 <ScheduleSlot
                   slot={slot}
                   reserva={reservasPorHora[slot.hora]}
@@ -85,6 +87,7 @@ export function ScheduleList({
                   isBlocked={isBlocked}
                   onToggle={onToggleSlot}
                   onRequestDelete={onRequestDelete}
+                  onViewPendingRequest={onViewPendingRequest}
                 />
               </motion.div>
             </Fragment>

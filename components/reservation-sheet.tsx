@@ -126,7 +126,7 @@ export function ReservationSheet({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 28 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="pointer-events-auto max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-xl lg:max-w-[560px] lg:rounded-3xl lg:p-6"
+              className="pointer-events-auto max-h-[95dvh] lg:max-h-[90svh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-xl lg:max-w-[720px] lg:rounded-3xl lg:p-8"
             >
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
@@ -169,7 +169,7 @@ export function ReservationSheet({
                   <p className="text-sm text-slate-500">La disponibilidad se actualizará en unos segundos.</p>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
                   <div>
                     <label className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700">
                       <UserRound size={17} />
@@ -184,7 +184,8 @@ export function ReservationSheet({
                     {errors.docente && <p className="mt-1 text-sm text-error">{errors.docente.message}</p>}
                   </div>
 
-                  <div>
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <div>
                     <p className="mb-2 text-sm font-semibold text-slate-700">Grado</p>
                     <div className="grid grid-cols-5 gap-2">
                       {GRADOS.map((grado) => (
@@ -224,6 +225,7 @@ export function ReservationSheet({
                       ))}
                     </div>
                     {errors.seccion && <p className="mt-1 text-sm text-error">{errors.seccion.message}</p>}
+                  </div>
                   </div>
 
                   {errorMsg && (

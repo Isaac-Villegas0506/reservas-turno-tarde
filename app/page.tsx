@@ -10,6 +10,7 @@ import { ReservationSheet } from '@/components/reservation-sheet';
 import { BottomNav } from '@/components/bottom-nav';
 import { HolidayBanner, BlockedBanner } from '@/components/holiday-banner';
 import { DeleteRequestModal } from '@/components/delete-request-modal';
+import { PendingRequestModal } from '@/components/pending-request-modal';
 import { getReservasPorFechaYAula } from '@/lib/actions/reservas';
 import { getBloqueoByFecha } from '@/lib/actions/bloqueos';
 import { getPublicAppSettings } from '@/lib/actions/settings';
@@ -29,6 +30,7 @@ export default function Home() {
   const [turno, setTurno] = useState<Turno>(APP_TURNO);
   const [appTitle, setAppTitle] = useState('');
   const [deleteRequestReserva, setDeleteRequestReserva] = useState<Reserva | null>(null);
+  const [pendingInfoReserva, setPendingInfoReserva] = useState<Reserva | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -168,6 +170,7 @@ export default function Home() {
                 turno={turno}
                 onToggleSlot={handleToggleSlot}
                 onRequestDelete={handleRequestDelete}
+                onViewPendingRequest={setPendingInfoReserva}
               />
             </div>
           )}
@@ -191,6 +194,11 @@ export default function Home() {
           setDeleteRequestReserva(null);
           void loadData(fechaStr, selectedAula);
         }}
+      />
+
+      <PendingRequestModal
+        reserva={pendingInfoReserva}
+        onClose={() => setPendingInfoReserva(null)}
       />
 
       <BottomNav

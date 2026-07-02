@@ -21,7 +21,7 @@ export async function getReservasPorFechaYAula(
     const horasTurno = getHorasByTurno(turno);
     const { data, error } = await supabase
       .from('reservas')
-      .select('*')
+      .select('*, solicitudes_eliminacion(estado, solicitante, created_at)')
       .eq('turno', turno)
       .eq('fecha', fecha)
       .eq('aula_id', aulaId)
@@ -29,7 +29,22 @@ export async function getReservasPorFechaYAula(
       .order('hora', { ascending: true });
 
     if (error) throw error;
-    return { success: true, data: data || [] };
+
+    const reservasConEstado = data?.map((r: any) => {
+      const pending = r.solicitudes_eliminacion?.find(
+        (s: any) => s.estado === 'pendiente'
+      );
+      return {
+        ...r,
+        solicitud_pendiente: pending ? {
+          solicitante: pending.solicitante,
+          created_at: pending.created_at,
+        } : null,
+        solicitudes_eliminacion: undefined,
+      };
+    }) || [];
+
+    return { success: true, data: reservasConEstado };
   } catch (error) {
     console.error('Error al obtener reservas:', error);
     return { success: false, error: 'Error al obtener reservas' };
@@ -251,15 +266,24 @@ export async function solicitarEliminacionReserva(input: {
 
     if (error) throw error;
 
+    const horarios = getHorariosByTurno(settings.turno);
+    const slotInfo = horarios.find(h => h.hora === reserva.hora);
+    const horaTexto = slotInfo ? `${slotInfo.label} (${slotInfo.inicio} - ${slotInfo.fin})` : String(reserva.hora);
+
+    // Ajustar a la zona horaria de Perú (UTC-5) para el mensaje
+    const horaLocal = new Date(new Date().getTime() - 5 * 60 * 60 * 1000);
+    const horaSolicitudWeb = horaLocal.toISOString().replace('T', ' ').substring(0, 16);
+
     await sendCallMeBotMessage(
       settings,
       [
         `Solicitud de eliminación - ${settings.app_title}`,
         `Fecha: ${reserva.fecha}`,
         `Aula: AIP ${reserva.aula_id}`,
-        `Hora: ${reserva.hora}`,
+        `Bloque: ${horaTexto}`,
         `Reserva de: ${reserva.docente}`,
         `Solicita: ${solicitante}`,
+        `Enviado el: ${horaSolicitudWeb}`,
         input.motivo?.trim() ? `Motivo: ${input.motivo.trim()}` : '',
       ]
         .filter(Boolean)

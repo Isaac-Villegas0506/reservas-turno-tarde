@@ -12,6 +12,7 @@ interface ScheduleSlotProps {
   isBlocked: boolean;
   onToggle: (hora: number) => void;
   onRequestDelete?: (reserva: Reserva) => void;
+  onViewPendingRequest?: (reserva: Reserva) => void;
 }
 
 export function ScheduleSlot({
@@ -21,6 +22,7 @@ export function ScheduleSlot({
   isBlocked,
   onToggle,
   onRequestDelete,
+  onViewPendingRequest,
 }: ScheduleSlotProps) {
   const isReservado = !!reserva;
   const isDisabled = isReservado || isBlocked;
@@ -37,7 +39,7 @@ export function ScheduleSlot({
       whileTap={!isDisabled ? { scale: 0.98 } : undefined}
       onClick={handleClick}
       className={cn(
-        'group relative flex min-h-[116px] flex-col overflow-hidden rounded-2xl border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 lg:min-h-[118px]',
+        'group relative flex h-full min-h-[116px] flex-col overflow-hidden rounded-2xl border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 lg:min-h-[118px]',
         isReservado || isBlocked
           ? 'cursor-not-allowed border-red-200 bg-red-50'
           : isSelected
@@ -95,12 +97,20 @@ export function ScheduleSlot({
                 type="button"
                 onClick={(event) => {
                   event.stopPropagation();
-                  onRequestDelete(reserva);
+                  if (reserva.solicitud_pendiente) {
+                    if (onViewPendingRequest) {
+                      onViewPendingRequest(reserva);
+                    } else {
+                      alert('Ya hay una solicitud de cancelación pendiente para esta reserva.');
+                    }
+                  } else {
+                    onRequestDelete(reserva);
+                  }
                 }}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-red-200 bg-white px-2.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-50"
               >
                 <Trash2 size={14} />
-                Solicitar baja
+                {reserva.solicitud_pendiente ? 'En proceso' : 'Solicitar cancelación'}
               </button>
             )}
           </div>

@@ -77,7 +77,7 @@ function DeleteRequestContent({
 
   return (
     <motion.div
-      className="relative w-full max-w-[520px] overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white shadow-2xl"
+      className="relative flex flex-col w-full max-w-[520px] lg:max-w-[720px] max-h-[95dvh] lg:max-h-[90svh] overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white shadow-2xl"
       initial={{ opacity: 0, y: 24, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -93,7 +93,7 @@ function DeleteRequestContent({
       </button>
 
       {!isSuccess ? (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-6 overflow-y-auto">
           <div className="flex items-start gap-3 pr-10">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
               <Trash2 size={21} />
@@ -130,35 +130,37 @@ function DeleteRequestContent({
             </div>
           </div>
 
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-slate-800">Tu nombre</span>
-            <span className="relative">
-              <UserRound
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                size={18}
-              />
-              <input
-                value={solicitante}
-                onChange={(event) => setSolicitante(event.target.value)}
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-sm font-semibold outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                placeholder="Ej. Rosa Mori"
-                autoFocus
-              />
-            </span>
-          </label>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-bold text-slate-800">Tu nombre</span>
+              <span className="relative">
+                <UserRound
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={18}
+                />
+                <input
+                  value={solicitante}
+                  onChange={(event) => setSolicitante(event.target.value)}
+                  className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 text-sm font-semibold outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  placeholder="Ej. Rosa Mori"
+                  autoFocus
+                />
+              </span>
+            </label>
 
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-slate-800">Motivo opcional</span>
-            <span className="relative">
-              <MessageSquareText className="absolute left-3.5 top-3.5 text-slate-400" size={18} />
-              <textarea
-                value={motivo}
-                onChange={(event) => setMotivo(event.target.value)}
-                className="min-h-[92px] w-full resize-none rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm font-medium outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                placeholder="Ej. Me equivoque de horario"
-              />
-            </span>
-          </label>
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-bold text-slate-800">Motivo opcional</span>
+              <span className="relative">
+                <MessageSquareText className="absolute left-3.5 top-3.5 text-slate-400" size={18} />
+                <textarea
+                  value={motivo}
+                  onChange={(event) => setMotivo(event.target.value)}
+                  className="min-h-[92px] w-full resize-none rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm font-medium outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  placeholder="Ej. Me equivoque de horario"
+                />
+              </span>
+            </label>
+          </div>
 
           {error && (
             <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
