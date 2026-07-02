@@ -2,66 +2,51 @@
 
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { useRouter } from 'next/navigation';
+import { CalendarDays, Clock3 } from 'lucide-react';
 import { Turno } from '@/types';
 
 interface HeaderProps {
   fecha: Date;
   turno?: Turno;
-  onChangeTurno?: (turno: Turno) => void;
+  title?: string;
 }
 
-export function Header({ fecha, turno = 'mañana', onChangeTurno }: HeaderProps) {
-  const router = useRouter();
-
+export function Header({ fecha, turno = 'mañana', title }: HeaderProps) {
   const fechaFormateada = format(fecha, "EEEE, d 'de' MMMM", { locale: es });
   const fechaCapitalizada =
     fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+  const turnoLabel = turno === 'mañana' ? 'Mañana' : 'Tarde';
+  const rango = turno === 'mañana' ? '07:15 - 12:45' : '13:05 - 18:35';
 
   return (
-    <header
-      className="bg-[#098709] text-white sticky top-0 z-40 flex flex-col justify-center px-container-padding py-stack-md w-full"
-      style={{ borderBottom: '1px solid #098709' }}
-    >
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full max-w-[1200px] mx-auto gap-4 md:gap-0">
+    <header className="sticky top-0 z-40 flex flex-col justify-center w-full border-b border-slate-200 bg-white/95 shadow-sm">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full max-w-[1200px] mx-auto gap-3 px-4 py-3 md:px-6 md:py-4">
         <div className="flex items-center gap-3">
-          <img 
-            src="/logopl.png" 
-            alt="Logo AIP" 
-            className="w-10 h-10 md:w-12 md:h-12 object-contain" 
+          <img
+            src="/logopl.png"
+            alt="Logo AIP"
+            className="size-9 md:size-11 object-contain rounded-xl bg-white border border-slate-200 p-1"
           />
           <div>
-            <h1 className="text-headline-lg-mobile font-extrabold text-white flex items-center gap-2 leading-tight">
-              Turno {turno === 'mañana' ? 'Mañana' : 'Tarde'}
+            <h1 className="text-base md:text-xl font-extrabold text-slate-950 flex items-center gap-2 leading-tight">
+              {title || `Turno ${turnoLabel}`}
             </h1>
-            <p className="text-sm md:text-body-md text-white/90 mt-0.5 md:mt-1">{fechaCapitalizada}</p>
+            <p className="hidden text-sm text-slate-500 mt-0.5 md:block">
+              Reservas del Aula de Innovación Pedagógica
+            </p>
           </div>
         </div>
 
-        {onChangeTurno && (
-          <div className="flex bg-surface-container-low rounded-lg p-1 border border-outline-variant/50 self-stretch md:self-center shrink-0">
-            <button
-              onClick={() => onChangeTurno('mañana')}
-              className={`flex-1 md:flex-none px-4 py-2 md:py-1.5 rounded-md text-sm font-medium transition-colors ${
-                turno === 'mañana'
-                  ? 'bg-white shadow-sm text-primary'
-                  : 'text-secondary hover:text-primary'
-              }`}
-            >
-              Mañana
-            </button>
-            <button
-              onClick={() => onChangeTurno('tarde')}
-              className={`flex-1 md:flex-none px-4 py-2 md:py-1.5 rounded-md text-sm font-medium transition-colors ${
-                turno === 'tarde'
-                  ? 'bg-white shadow-sm text-primary'
-                  : 'text-secondary hover:text-primary'
-              }`}
-            >
-              Tarde
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2 text-xs md:text-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1.5 font-semibold">
+            <Clock3 size={16} />
+            {turnoLabel} · {rango}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 text-indigo-700 px-2.5 py-1.5 font-semibold capitalize">
+            <CalendarDays size={16} />
+            {fechaCapitalizada}
+          </span>
+        </div>
       </div>
     </header>
   );

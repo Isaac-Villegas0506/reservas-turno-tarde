@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, Loader2, LockKeyhole, LogIn } from 'lucide-react';
 import { loginAdmin } from '@/lib/actions/admin';
 
 export default function AdminLoginPage() {
@@ -10,10 +11,10 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!password) {
-      setError('Ingresa la contraseña');
+      setError('Ingresa la contraseña.');
       return;
     }
 
@@ -25,84 +26,62 @@ export default function AdminLoginPage() {
       if (result.success) {
         router.push('/admin/dashboard');
         router.refresh();
-        // No cambiamos isLoading a false para que se mantenga cargando mientras redirige
       } else {
-        setError(result.error || 'Contraseña incorrecta');
+        setError(result.error || 'Contraseña incorrecta.');
         setIsLoading(false);
       }
     } catch {
-      setError('Error de conexión');
+      setError('No se pudo conectar. Intenta nuevamente.');
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] flex items-center justify-center p-6">
-      <div className="w-full max-w-sm">
-        {/* Logo/Header */}
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 rounded-2xl bg-white border border-outline-variant flex items-center justify-center mx-auto mb-4 overflow-hidden">
-            <img 
-              src="/logopl.png" 
-              alt="Logo AIP" 
-              className="w-16 h-16 object-contain" 
-            />
+    <div className="grid min-h-dvh place-items-center bg-[#F7F8FA] p-4">
+      <div className="w-full max-w-[420px]">
+        <div className="mb-5 flex items-center gap-3">
+          <img src="/logopl.png" alt="Logo AIP" className="size-12 rounded-2xl border border-slate-200 bg-white p-1" />
+          <div>
+            <h1 className="text-xl font-bold text-slate-950">Panel AIP</h1>
+            <p className="text-sm text-slate-500">Acceso de administración</p>
           </div>
-          <h1 className="text-headline-lg font-bold text-on-surface">Panel Admin</h1>
-          <p className="text-body-md text-secondary mt-1">Reserva de Aulas AIP</p>
         </div>
 
-        {/* Form */}
-        <div className="bg-surface rounded-2xl border border-outline-variant shadow-sm p-6">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div>
-              <label className="block text-label-md text-on-surface-variant mb-1.5">
-                Contraseña de administrador
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                className="w-full h-11 px-3 bg-[#F3F4F6] border-none rounded-lg text-body-md focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none transition-colors"
-              />
-            </div>
+        <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+            <LockKeyhole size={22} />
+          </div>
 
-            {error && (
-              <div className="bg-error-container text-on-error-container rounded-lg px-3 py-2 text-body-md flex items-center gap-2">
-                <span className="material-symbols-outlined text-[16px]">error</span>
-                {error}
-              </div>
-            )}
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-slate-700">Contraseña</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Ingresa tu contraseña"
+              autoComplete="current-password"
+              className="h-12 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition-colors focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+            />
+          </label>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-11 bg-primary-container text-on-primary font-medium text-body-lg rounded-xl hover:bg-primary-container/90 transition-all flex justify-center items-center gap-2 shadow-sm disabled:opacity-60 mt-2"
-            >
-              {isLoading ? (
-                <>
-                  <span className="material-symbols-outlined animate-spin text-[18px]">
-                    progress_activity
-                  </span>
-                  Verificando...
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-[18px]">login</span>
-                  Ingresar
-                </>
-              )}
-            </button>
-          </form>
-        </div>
+          {error && <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</div>}
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {isLoading ? <Loader2 className="animate-spin" size={18} /> : <LogIn size={18} />}
+            {isLoading ? 'Verificando...' : 'Ingresar'}
+          </button>
+        </form>
 
         <button
           onClick={() => router.push('/')}
-          className="mt-4 w-full text-center text-label-md text-secondary hover:text-on-surface transition-colors"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-950"
         >
-          ← Volver a reservas
+          <ArrowLeft size={17} />
+          Volver a reservas
         </button>
       </div>
     </div>

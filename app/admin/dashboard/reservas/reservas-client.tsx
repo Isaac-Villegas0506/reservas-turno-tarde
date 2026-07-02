@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Edit3, Filter, Save, Search, Trash2, X } from 'lucide-react';
 import { eliminarReserva, editarReserva } from '@/lib/actions/reservas';
 import { Reserva } from '@/types';
 import { ConfirmModal } from '@/components/confirm-modal';
+import { AdminSection, AdminShell } from '@/components/admin-shell';
 import { GRADOS, SECCIONES, getAllHorarios } from '@/lib/schedule';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 
 interface ReservasAdminClientProps {
   reservas: (Reserva & { aulas?: { nombre: string } })[];
@@ -20,13 +22,15 @@ interface ReservasAdminClientProps {
   };
 }
 
-interface EditModalProps {
+function EditModal({
+  reserva,
+  onClose,
+  onSave,
+}: {
   reserva: Reserva;
   onClose: () => void;
   onSave: (id: string, data: { docente: string; grado: string; seccion: string }) => void;
-}
-
-function EditModal({ reserva, onClose, onSave }: EditModalProps) {
+}) {
   const [docente, setDocente] = useState(reserva.docente);
   const [grado, setGrado] = useState(reserva.grado);
   const [seccion, setSeccion] = useState(reserva.seccion);
@@ -39,69 +43,70 @@ function EditModal({ reserva, onClose, onSave }: EditModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-on-background/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-surface rounded-2xl w-full max-w-sm p-6 flex flex-col gap-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-headline-md font-semibold">Editar reserva</h3>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-surface-container">
-            <span className="material-symbols-outlined">close</span>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-bold text-slate-950">Editar reserva</h3>
+            <p className="mt-1 text-sm text-slate-500">Actualiza solo los datos del docente.</p>
+          </div>
+          <button onClick={onClose} className="flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50">
+            <X size={18} />
           </button>
         </div>
 
-        <div>
-          <label className="block text-label-md text-on-surface-variant mb-1">Docente</label>
-          <input
-            type="text"
-            value={docente}
-            onChange={(e) => setDocente(e.target.value)}
-            className="w-full h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none"
-          />
-        </div>
+        <div className="space-y-4">
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold text-slate-700">Docente</span>
+            <input
+              type="text"
+              value={docente}
+              onChange={(event) => setDocente(event.target.value)}
+              className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+            />
+          </label>
 
-        <div>
-          <label className="block text-label-md text-on-surface-variant mb-2">Grado</label>
-          <div className="flex flex-wrap gap-2">
-            {GRADOS.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGrado(g)}
-                className={`chip ${grado === g ? 'chip-selected' : ''}`}
-              >
-                {g}
-              </button>
-            ))}
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Grado</p>
+            <div className="grid grid-cols-5 gap-2">
+              {GRADOS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setGrado(item)}
+                  className={`h-10 rounded-xl border text-sm font-semibold ${grado === item ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label className="block text-label-md text-on-surface-variant mb-2">Sección</label>
-          <div className="flex flex-wrap gap-2">
-            {SECCIONES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSeccion(s)}
-                className={`chip ${seccion === s ? 'chip-selected' : ''}`}
-              >
-                {s}
-              </button>
-            ))}
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Sección</p>
+            <div className="grid grid-cols-5 gap-2">
+              {SECCIONES.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setSeccion(item)}
+                  className={`h-10 rounded-xl border text-sm font-semibold ${seccion === item ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <button
-          onClick={handleSave}
-          disabled={isLoading}
-          className="w-full h-11 bg-primary-container text-on-primary font-medium rounded-xl flex items-center justify-center gap-2 disabled:opacity-60"
-        >
-          {isLoading ? (
-            <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-          ) : (
-            <span className="material-symbols-outlined text-[18px]">save</span>
-          )}
-          Guardar cambios
-        </button>
+          <button
+            onClick={handleSave}
+            disabled={isLoading}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            <Save size={18} />
+            {isLoading ? 'Guardando...' : 'Guardar cambios'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -124,10 +129,6 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
     router.push(`/admin/dashboard/reservas?${params.toString()}`);
   };
 
-  const handleDelete = (id: string) => {
-    setReservaToDelete(id);
-  };
-
   const confirmDelete = async () => {
     if (!reservaToDelete) return;
     setDeletingId(reservaToDelete);
@@ -148,160 +149,104 @@ export function ReservasAdminClient({ reservas, filters }: ReservasAdminClientPr
 
   return (
     <>
-      {editingReserva && (
-        <EditModal
-          reserva={editingReserva}
-          onClose={() => setEditingReserva(null)}
-          onSave={handleEdit}
-        />
-      )}
+      {editingReserva && <EditModal reserva={editingReserva} onClose={() => setEditingReserva(null)} onSave={handleEdit} />}
 
       <ConfirmModal
         isOpen={!!reservaToDelete}
         title="Eliminar reserva"
-        message="¿Estás seguro de que deseas eliminar esta reserva? Esta acción no se puede deshacer."
+        message="Esta acción liberará el horario para una nueva reserva."
         confirmText="Eliminar"
-        isDestructive={true}
+        isDestructive
         onConfirm={confirmDelete}
         onCancel={() => setReservaToDelete(null)}
       />
 
-      <div className="min-h-screen bg-[#F8F8F6]">
-        {/* Header */}
-        <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
-          <div className="max-w-2xl mx-auto flex items-center gap-3">
-            <button
-              onClick={() => router.push('/admin/dashboard')}
-              className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant"
-            >
-              <span className="material-symbols-outlined">arrow_back</span>
-            </button>
-            <div>
-              <h1 className="text-headline-lg-mobile font-bold text-on-surface">Reservas</h1>
-              <p className="text-label-sm text-secondary">{reservas.length} reservas encontradas</p>
+      <AdminShell
+        title="Reservas"
+        description="Busca, revisa y corrige reservas del turno configurado."
+        eyebrow={`${reservas.length} registros encontrados`}
+      >
+        <AdminSection
+          title="Filtros"
+          description="Usa solo los campos necesarios para encontrar una reserva rápido."
+          actions={<Filter size={19} className="text-slate-400" />}
+        >
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
+            <input
+              type="date"
+              value={localFilters.fecha || ''}
+              onChange={(event) => setLocalFilters({ ...localFilters, fecha: event.target.value })}
+              className="h-11 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+            />
+            <div className="relative xl:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-3 text-slate-400" size={18} />
+              <input
+                type="text"
+                placeholder="Buscar docente"
+                value={localFilters.docente || ''}
+                onChange={(event) => setLocalFilters({ ...localFilters, docente: event.target.value })}
+                className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-3 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              />
             </div>
-          </div>
-        </header>
-
-        <main className="max-w-2xl mx-auto px-gutter py-stack-md flex flex-col gap-4">
-          {/* Filtros */}
-          <div className="bg-surface border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
-            <h2 className="text-body-md font-semibold text-on-surface">Filtros</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-1">Fecha</label>
-                <input
-                  type="date"
-                  value={localFilters.fecha || ''}
-                  onChange={(e) => setLocalFilters({ ...localFilters, fecha: e.target.value })}
-                  className="w-full h-9 px-2 bg-[#F3F4F6] rounded-lg text-label-md focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-1">Docente</label>
-                <input
-                  type="text"
-                  placeholder="Nombre..."
-                  value={localFilters.docente || ''}
-                  onChange={(e) => setLocalFilters({ ...localFilters, docente: e.target.value })}
-                  className="w-full h-9 px-2 bg-[#F3F4F6] rounded-lg text-label-md focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-1">Aula</label>
-                <select
-                  value={localFilters.aula || ''}
-                  onChange={(e) => setLocalFilters({ ...localFilters, aula: e.target.value })}
-                  className="w-full h-9 px-2 bg-[#F3F4F6] rounded-lg text-label-md focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="">Todas</option>
-                  <option value="1">AIP 1</option>
-                  <option value="2">AIP 2</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-1">Grado</label>
-                <select
-                  value={localFilters.grado || ''}
-                  onChange={(e) => setLocalFilters({ ...localFilters, grado: e.target.value })}
-                  className="w-full h-9 px-2 bg-[#F3F4F6] rounded-lg text-label-md focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="">Todos</option>
-                  {GRADOS.map((g) => <option key={g} value={g}>{g}</option>)}
-                </select>
-              </div>
-            </div>
-            <button
-              onClick={handleFilter}
-              className="w-full h-9 bg-primary-container text-on-primary font-medium rounded-lg flex items-center justify-center gap-2 text-label-md"
-            >
-              <span className="material-symbols-outlined text-[16px]">filter_list</span>
-              Aplicar filtros
+            <select value={localFilters.aula || ''} onChange={(event) => setLocalFilters({ ...localFilters, aula: event.target.value })} className="h-11 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-900">
+              <option value="">Todas las aulas</option>
+              <option value="1">AIP 1</option>
+              <option value="2">AIP 2</option>
+            </select>
+            <select value={localFilters.grado || ''} onChange={(event) => setLocalFilters({ ...localFilters, grado: event.target.value })} className="h-11 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-900">
+              <option value="">Todos los grados</option>
+              {GRADOS.map((grado) => <option key={grado} value={grado}>{grado}</option>)}
+            </select>
+            <button onClick={handleFilter} className="h-11 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
+              Aplicar
             </button>
           </div>
+        </AdminSection>
 
-          {/* Lista de reservas */}
+        <AdminSection title="Listado" description="Acciones disponibles: editar datos o eliminar una reserva.">
           {reservas.length === 0 ? (
-            <div className="text-center py-12">
-              <span className="material-symbols-outlined text-[48px] text-outline-variant">event_busy</span>
-              <p className="text-body-md text-secondary mt-2">No se encontraron reservas</p>
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+              No hay reservas con esos filtros.
             </div>
           ) : (
-            <div className="flex flex-col gap-3 pb-8">
-              {reservas.map((reserva) => {
-                const rWithAula = reserva as Reserva & { aulas?: { nombre: string } };
-                const fecha = reserva.fecha;
-                let fechaLabel = fecha;
-                try {
-                  const d = new Date(fecha + 'T00:00:00');
-                  fechaLabel = format(d, "d 'de' MMMM", { locale: es });
-                } catch {}
+            <div className="overflow-hidden rounded-xl border border-slate-200">
+              <div className="hidden grid-cols-[1.2fr_.8fr_.7fr_.7fr_100px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold uppercase text-slate-500 lg:grid">
+                <span>Docente</span>
+                <span>Fecha</span>
+                <span>Aula</span>
+                <span>Horario</span>
+                <span className="text-right">Acciones</span>
+              </div>
+              <div className="divide-y divide-slate-200">
+                {reservas.map((reserva) => {
+                  const rWithAula = reserva as Reserva & { aulas?: { nombre: string } };
+                  const fechaLabel = format(new Date(reserva.fecha + 'T00:00:00'), "d MMM yyyy", { locale: es });
 
-                return (
-                  <div
-                    key={reserva.id}
-                    className="bg-surface border border-outline-variant rounded-xl p-4 flex flex-col gap-2"
-                  >
-                    <div className="flex justify-between items-start">
+                  return (
+                    <div key={reserva.id} className="grid gap-3 px-4 py-4 text-sm lg:grid-cols-[1.2fr_.8fr_.7fr_.7fr_100px] lg:items-center">
                       <div>
-                        <p className="text-body-md font-semibold text-on-surface">{reserva.docente}</p>
-                        <p className="text-label-sm text-secondary">
-                          {reserva.grado} {reserva.seccion} • {getHoraLabel(reserva.hora)}
-                        </p>
+                        <p className="font-bold text-slate-950">{reserva.docente}</p>
+                        <p className="mt-0.5 text-xs font-medium text-slate-500">{reserva.grado} {reserva.seccion}</p>
                       </div>
-                      <div className="flex gap-1">
-                        <button
-                          onClick={() => setEditingReserva(reserva)}
-                          className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">edit</span>
+                      <p className="font-medium text-slate-600">{fechaLabel}</p>
+                      <p className="font-medium text-slate-600">{rWithAula.aulas?.nombre || `AIP ${reserva.aula_id}`}</p>
+                      <p className="font-medium text-slate-600">{getHoraLabel(reserva.hora)}</p>
+                      <div className="flex justify-end gap-2">
+                        <button onClick={() => setEditingReserva(reserva)} className="flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Editar reserva">
+                          <Edit3 size={17} />
                         </button>
-                        <button
-                          onClick={() => handleDelete(reserva.id)}
-                          disabled={deletingId === reserva.id}
-                          className="p-1.5 rounded-lg hover:bg-error-container text-error transition-colors disabled:opacity-50"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">
-                            {deletingId === reserva.id ? 'progress_activity' : 'delete'}
-                          </span>
+                        <button onClick={() => setReservaToDelete(reserva.id)} disabled={deletingId === reserva.id} className="flex size-9 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-60" aria-label="Eliminar reserva">
+                          <Trash2 size={17} />
                         </button>
                       </div>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
-                      <span className="text-label-sm bg-primary-container/30 text-primary px-2 py-0.5 rounded-full">
-                        {rWithAula.aulas?.nombre || `AIP ${reserva.aula_id}`}
-                      </span>
-                      <span className="text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded-full">
-                        {fechaLabel}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
-        </main>
-      </div>
+        </AdminSection>
+      </AdminShell>
     </>
   );
 }

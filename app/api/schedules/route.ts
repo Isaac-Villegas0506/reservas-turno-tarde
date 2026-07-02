@@ -1,7 +1,17 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
-import { getAllHorarios, HORARIOS_MANANA, HORARIOS_TARDE } from '@/lib/schedule';
+import { getHorariosByTurno } from '@/lib/schedule';
 import { esFeriado } from '@/lib/holidays';
+import { getAppSettings } from '@/lib/actions/settings';
+import type { SlotHorario } from '@/types';
+
+type ReservaApi = {
+  hora: number;
+  aula_id: number;
+  docente: string;
+  grado: string;
+  seccion: string;
+};
 
 export async function GET(request: Request) {
   try {
@@ -50,6 +60,8 @@ export async function GET(request: Request) {
     }
 
     const supabase = await createServiceClient();
+    const { turno } = await getAppSettings();
+    const turnoApiKey = turno === 'mañana' ? 'manana' : 'tarde';
 
     // Verificar bloqueo
     const { data: bloqueo } = await supabase
@@ -73,7 +85,9 @@ export async function GET(request: Request) {
     const { data: reservas, error } = await supabase
       .from('reservas')
       .select('hora, aula_id, docente, grado, seccion')
-      .eq('fecha', fecha);
+      .eq('turno', turno)
+      .eq('fecha', fecha)
+      .returns<ReservaApi[]>();
 
     if (error) throw error;
 
@@ -81,7 +95,7 @@ export async function GET(request: Request) {
     const aulas = [1, 2].map((aulaId) => {
       const reservasAula = reservas?.filter(r => r.aula_id === aulaId) || [];
       
-      const mapSlot = (slot: any) => {
+      const mapSlot = (slot: SlotHorario) => {
         const reserva = reservasAula.find(r => r.hora === slot.hora);
         return {
           ...slot,
@@ -90,17 +104,14 @@ export async function GET(request: Request) {
         };
       };
 
-      const horarios_manana = HORARIOS_MANANA.map(mapSlot);
-      const horarios_tarde = HORARIOS_TARDE.map(mapSlot);
-      const horariosDisponibilidad = getAllHorarios().map(mapSlot);
+      const horariosDisponibilidad = getHorariosByTurno(turno).map(mapSlot);
 
       return {
         aula_id: aulaId,
         nombre: `AIP ${aulaId}`,
         horarios: horariosDisponibilidad,
         turnos: {
-          manana: horarios_manana,
-          tarde: horarios_tarde
+          [turnoApiKey]: horariosDisponibilidad,
         }
       };
     });
@@ -117,7 +128,7 @@ export async function GET(request: Request) {
       }
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('API /schedules error:', error);
     return NextResponse.json(
       { error: 'Error interno del servidor' }, 

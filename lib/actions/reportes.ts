@@ -1,7 +1,20 @@
 'use server';
 
 import { createServiceClient } from '@/lib/supabase/server';
+import { getHorasByTurno } from '@/lib/schedule';
+import { getAppSettings } from '@/lib/actions/settings';
 import { ActionResult } from '@/types';
+
+interface ReservaReporte {
+  id: string;
+  fecha: string;
+  aula_id: number;
+  hora: number;
+  docente: string;
+  grado: string;
+  seccion: string;
+  created_at: string;
+}
 
 export interface ReporteDatos {
   totalMes: number;
@@ -16,16 +29,16 @@ export interface ReporteDatos {
   porSeccionSemana: Record<string, number>;
   
   // Detalle crudo para exportación
-  reservasDetalle: any[];
+  reservasDetalle: ReservaReporte[];
 }
 
 export async function getReportesData(mes: number, anio: number, inicioSemanaISO: string, finSemanaISO: string): Promise<ActionResult<ReporteDatos>> {
   try {
     const supabase = await createServiceClient();
+    const { turno } = await getAppSettings();
 
     // Calcular el inicio y fin del mes
     // Nota: el mes en JS (new Date) es 0-indexed, por lo que mes - 1 es el mes correcto si recibimos 1-12
-    const inicioMesDate = new Date(anio, mes - 1, 1);
     const finMesDate = new Date(anio, mes, 0); // último día del mes actual
 
     // Ajustar para evitar problemas de zona horaria, usamos formato local YYYY-MM-DD
@@ -37,8 +50,11 @@ export async function getReportesData(mes: number, anio: number, inicioSemanaISO
     const { data: reservasMes, error } = await supabase
       .from('reservas')
       .select('*')
+      .eq('turno', turno)
+      .in('hora', getHorasByTurno(turno))
       .gte('fecha', inicioMesStr)
-      .lte('fecha', finMesStr);
+      .lte('fecha', finMesStr)
+      .returns<ReservaReporte[]>();
 
     if (error) throw error;
 

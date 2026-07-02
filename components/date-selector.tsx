@@ -27,6 +27,7 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
     const selectedWeekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
     const diffDays = Math.round((selectedWeekStart.getTime() - currentWeekStart.getTime()) / (1000 * 60 * 60 * 24));
     const offset = Math.floor(diffDays / 7);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWeekOffset(offset);
   }, [selectedDate, today]);
 
@@ -52,7 +53,8 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
         <button 
           onClick={handlePrevWeek}
           disabled={isPastWeek}
-          className="p-1 rounded-full hover:bg-surface-container text-secondary disabled:opacity-30 transition-colors"
+          className="flex size-10 items-center justify-center rounded-full hover:bg-surface-container text-secondary disabled:opacity-30 transition-colors"
+          aria-label="Ver semana anterior"
         >
           <span className="material-symbols-outlined">chevron_left</span>
         </button>
@@ -61,7 +63,8 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
         </span>
         <button 
           onClick={handleNextWeek}
-          className="p-1 rounded-full hover:bg-surface-container text-secondary transition-colors"
+          className="flex size-10 items-center justify-center rounded-full hover:bg-surface-container text-secondary transition-colors"
+          aria-label="Ver semana siguiente"
         >
           <span className="material-symbols-outlined">chevron_right</span>
         </button>
@@ -83,7 +86,7 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
               key={date.toISOString()}
               whileTap={{ scale: 0.92 }}
               onClick={() => !isPast && onDateChange(date)}
-              className={`snap-start shrink-0 flex flex-col items-center justify-center w-[calc(100%/5-0.4rem)] lg:w-16 h-16 rounded-xl transition-all duration-200 ${
+              className={`snap-start shrink-0 flex flex-col items-center justify-center w-[calc(100%/5-0.4rem)] lg:w-16 h-16 rounded-xl transition-[background-color,border-color,color,box-shadow,opacity] duration-200 ${
                 isSelected
                   ? 'bg-primary-container text-on-primary-container shadow-md'
                   : isPast

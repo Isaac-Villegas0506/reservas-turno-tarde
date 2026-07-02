@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { getReportesData, ReporteDatos } from '@/lib/actions/reportes';
 import { GRADOS, SECCIONES, getAllHorarios } from '@/lib/schedule';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
@@ -9,6 +8,7 @@ import { es } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { AdminShell } from '@/components/admin-shell';
 
 function StatCard({
   icon,
@@ -82,8 +82,6 @@ const MESES = [
 ];
 
 export function ReportesClient() {
-  const router = useRouter();
-  
   const hoy = new Date();
   const [mesActual, setMesActual] = useState(hoy.getMonth() + 1);
   const [anioActual, setAnioActual] = useState(hoy.getFullYear());
@@ -270,8 +268,13 @@ export function ReportesClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6]">
-      <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
+    <AdminShell
+      title="Reportes"
+      description="Analiza el uso de aulas y exporta reportes en Excel o PDF."
+      eyebrow="Indicadores"
+    >
+      {/*
+      <header className="hidden">
         <div className="max-w-[1200px] mx-auto flex items-center gap-3">
           <button
             onClick={() => router.push('/admin/dashboard')}
@@ -285,8 +288,9 @@ export function ReportesClient() {
           </div>
         </div>
       </header>
+      */}
 
-      <main className="max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col gap-stack-lg lg:gap-8 pb-12">
+      <div className="flex flex-col gap-stack-lg lg:gap-8 pb-12">
         
         {/* Controles y Exportación */}
         <div className="bg-surface border border-outline-variant rounded-xl p-4 lg:p-6 flex flex-col gap-4">
@@ -314,6 +318,7 @@ export function ReportesClient() {
               <button 
                 onClick={handlePrevWeek}
                 className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+                aria-label="Ver semana anterior"
               >
                 <span className="material-symbols-outlined text-[20px]">chevron_left</span>
               </button>
@@ -323,6 +328,7 @@ export function ReportesClient() {
               <button 
                 onClick={handleNextWeek}
                 className="p-2 rounded-lg hover:bg-white text-secondary transition-colors"
+                aria-label="Ver semana siguiente"
               >
                 <span className="material-symbols-outlined text-[20px]">chevron_right</span>
               </button>
@@ -402,7 +408,7 @@ export function ReportesClient() {
 
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }

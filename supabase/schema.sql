@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS reservas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   fecha DATE NOT NULL,
   aula_id INTEGER NOT NULL REFERENCES aulas(id) ON DELETE CASCADE,
-  hora INTEGER NOT NULL CHECK (hora BETWEEN 1 AND 7),
+  turno TEXT NOT NULL DEFAULT 'mañana' CHECK (turno IN ('mañana', 'tarde')),
+  hora INTEGER NOT NULL CHECK (hora BETWEEN 1 AND 14),
   docente TEXT NOT NULL,
   grado TEXT NOT NULL,
   seccion TEXT NOT NULL,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS reservas (
 -- Índices para consultas frecuentes
 CREATE INDEX IF NOT EXISTS idx_reservas_fecha_aula ON reservas(fecha, aula_id);
 CREATE INDEX IF NOT EXISTS idx_reservas_fecha ON reservas(fecha);
+CREATE INDEX IF NOT EXISTS idx_reservas_turno_fecha_aula ON reservas(turno, fecha, aula_id);
 
 -- Restricción única: no duplicar hora+fecha+aula
 ALTER TABLE reservas
@@ -55,6 +57,39 @@ INSERT INTO configuracion (id, admin_password_hash)
 VALUES (1, '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQyCdZTjO7RM1sPcvr9O5p9Pi')
 ON CONFLICT (id) DO NOTHING;
 
+-- 5. Configuración por instancia/repositorio
+-- Cada repo/deploy comparte la misma BD, pero tiene su propia fila usando instance_id.
+CREATE TABLE IF NOT EXISTS app_settings (
+  instance_id TEXT PRIMARY KEY,
+  turno TEXT NOT NULL DEFAULT 'mañana' CHECK (turno IN ('mañana', 'tarde')),
+  app_title TEXT NOT NULL DEFAULT 'Turno Mañana',
+  callmebot_phone TEXT,
+  callmebot_api_key TEXT,
+  callmebot_enabled BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO app_settings (instance_id, turno, app_title)
+VALUES ('aip-manana', 'mañana', 'Turno Mañana')
+ON CONFLICT (instance_id) DO NOTHING;
+
+-- 6. Solicitudes de eliminación de reservas
+CREATE TABLE IF NOT EXISTS solicitudes_eliminacion (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reserva_id UUID NOT NULL REFERENCES reservas(id) ON DELETE CASCADE,
+  instance_id TEXT NOT NULL REFERENCES app_settings(instance_id) ON DELETE CASCADE,
+  turno TEXT NOT NULL CHECK (turno IN ('mañana', 'tarde')),
+  solicitante TEXT NOT NULL,
+  motivo TEXT,
+  estado TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'aprobada', 'rechazada')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_solicitudes_eliminacion_estado
+  ON solicitudes_eliminacion(instance_id, estado, created_at DESC);
+
 -- ============================================
 -- POLÍTICAS DE SEGURIDAD (Row Level Security)
 -- ============================================
@@ -64,6 +99,8 @@ ALTER TABLE aulas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reservas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bloqueos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE configuracion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE solicitudes_eliminacion ENABLE ROW LEVEL SECURITY;
 
 -- Aulas: lectura pública
 CREATE POLICY "aulas_public_read" ON aulas

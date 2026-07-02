@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { APP_TITLE } from '@/lib/app-config';
 import './globals.css';
 
 const inter = Inter({
@@ -11,12 +12,10 @@ const inter = Inter({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
-  title: 'Turno Mañana',
+  title: APP_TITLE,
   description: 'Sistema de reserva de aulas de innovación pedagógica.',
 };
 
@@ -26,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="light">
+    <html lang="es" className="light" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,7 +34,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${inter.variable} font-sans text-on-surface antialiased`}>
+      <body
+        className={`${inter.variable} font-sans text-on-surface antialiased`}
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

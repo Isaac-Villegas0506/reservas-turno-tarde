@@ -1,6 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { CheckCircle2, CirclePlus, LockKeyhole, Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Reserva, SlotHorario } from '@/types';
 
 interface ScheduleSlotProps {
@@ -9,6 +11,7 @@ interface ScheduleSlotProps {
   isSelected: boolean;
   isBlocked: boolean;
   onToggle: (hora: number) => void;
+  onRequestDelete?: (reserva: Reserva) => void;
 }
 
 export function ScheduleSlot({
@@ -17,92 +20,94 @@ export function ScheduleSlot({
   isSelected,
   isBlocked,
   onToggle,
+  onRequestDelete,
 }: ScheduleSlotProps) {
   const isReservado = !!reserva;
   const isDisabled = isReservado || isBlocked;
+  const Icon = isReservado || isBlocked ? LockKeyhole : isSelected ? CheckCircle2 : CirclePlus;
 
   const handleClick = () => {
-    if (!isDisabled) {
-      onToggle(slot.hora);
-    }
+    if (!isDisabled) onToggle(slot.hora);
   };
 
   return (
     <motion.div
       layout
+      whileHover={!isDisabled ? { y: -2 } : undefined}
       whileTap={!isDisabled ? { scale: 0.98 } : undefined}
       onClick={handleClick}
-      className={`rounded-xl p-4 flex flex-col relative overflow-hidden transition-all duration-200 ${
+      className={cn(
+        'group relative flex min-h-[116px] flex-col overflow-hidden rounded-2xl border p-3.5 transition-[border-color,background-color,box-shadow,transform] duration-200 lg:min-h-[118px]',
         isReservado || isBlocked
-          ? 'slot-reserved cursor-not-allowed'
+          ? 'cursor-not-allowed border-red-200 bg-red-50'
           : isSelected
-          ? 'slot-selected cursor-pointer'
-          : 'slot-available cursor-pointer'
-      }`}
+          ? 'cursor-pointer border-primary bg-primary-fixed shadow-md'
+          : 'cursor-pointer border-emerald-200 bg-white hover:border-emerald-300 hover:shadow-sm'
+      )}
     >
-      {/* Barra lateral de color */}
       <div
-        className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-xl ${
-          isReservado || isBlocked
-            ? 'bg-[#F87171]'
-            : isSelected
-            ? 'bg-primary-container'
-            : 'bg-[#34D399]'
-        }`}
+        className={cn(
+          'absolute inset-x-0 top-0 h-1',
+          isReservado || isBlocked ? 'bg-red-500' : isSelected ? 'bg-primary' : 'bg-emerald-500'
+        )}
       />
 
-      <div className="flex justify-between items-start mb-1 pl-2">
-        <div className="flex items-center gap-2">
-          <span
-            className={`text-label-md font-bold ${
-              isReservado || isBlocked ? 'text-[#991B1B]' : isSelected ? 'text-primary' : 'text-[#065F46]'
-            }`}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p
+            className={cn(
+              'truncate text-base font-extrabold',
+              isReservado || isBlocked ? 'text-red-800' : isSelected ? 'text-primary' : 'text-emerald-800'
+            )}
           >
             {slot.label}
-          </span>
-          <span
-            className={`text-label-sm px-2 py-0.5 rounded font-medium ${
-              isReservado || isBlocked
-                ? 'text-[#B91C1C] bg-[#FEE2E2]'
-                : isSelected
-                ? 'text-primary bg-blue-50'
-                : 'text-[#047857] bg-[#D1FAE5]'
-            }`}
-          >
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-600 tabular-nums">
             {slot.inicio} - {slot.fin}
-          </span>
+          </p>
         </div>
 
         <span
-          className={`material-symbols-outlined text-[18px] ${
+          className={cn(
+            'flex size-9 shrink-0 items-center justify-center rounded-xl',
             isReservado || isBlocked
-              ? 'text-[#F87171]'
+              ? 'bg-red-100 text-red-600'
               : isSelected
-              ? 'text-primary-container'
-              : 'text-[#34D399]'
-          }`}
-          style={isReservado || isBlocked ? { fontVariationSettings: "'FILL' 1" } : {}}
+              ? 'bg-white text-primary'
+              : 'bg-emerald-100 text-emerald-700'
+          )}
         >
-          {isReservado || isBlocked ? 'lock' : isSelected ? 'check_circle' : 'add_circle'}
+          <Icon size={18} />
         </span>
       </div>
 
-      <div className="pl-2">
+      <div className="mt-3 flex flex-1 flex-col justify-end">
         {isReservado ? (
-          <>
-            <p className="text-body-md text-[#7F1D1D] font-medium">{reserva.docente}</p>
-            <p className="text-label-sm text-[#991B1B] mt-0.5">
-              {reserva.grado} {reserva.seccion}
-            </p>
-          </>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-red-900">{reserva.docente}</p>
+              <p className="mt-0.5 text-sm font-semibold text-red-700">
+                {reserva.grado} {reserva.seccion}
+              </p>
+            </div>
+            {onRequestDelete && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onRequestDelete(reserva);
+                }}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-red-200 bg-white px-2.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-50"
+              >
+                <Trash2 size={14} />
+                Solicitar baja
+              </button>
+            )}
+          </div>
         ) : isBlocked ? (
-          <p className="text-body-md text-[#7F1D1D] font-medium">Bloqueado</p>
+          <p className="text-sm font-bold text-red-800">Bloqueado</p>
         ) : (
-          <p
-            className={`text-body-md ${
-              isSelected ? 'text-primary font-medium' : 'text-[#065F46]'
-            }`}
-          >
+          <p className={cn('text-sm font-bold', isSelected ? 'text-primary' : 'text-emerald-700')}>
             {isSelected ? 'Seleccionado' : 'Disponible'}
           </p>
         )}

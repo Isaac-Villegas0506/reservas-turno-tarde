@@ -1,18 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { GRADOS, getAllHorarios, SECCIONES } from '@/lib/schedule';
+import { CalendarCheck2, CheckCircle2, DoorOpen, Loader2, UserRound, X } from 'lucide-react';
+import { format } from 'date-fns';
+import { GRADOS, getHorariosByTurno, SECCIONES } from '@/lib/schedule';
 import { reservaSchema, ReservaFormData } from '@/lib/validations';
 import { crearReservas } from '@/lib/actions/reservas';
-import { format } from 'date-fns';
+import { Turno } from '@/types';
 
 interface ReservationSheetProps {
   selectedSlots: number[];
   aulaId: number;
   fecha: Date;
+  turno: Turno;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -21,6 +24,7 @@ export function ReservationSheet({
   selectedSlots,
   aulaId,
   fecha,
+  turno,
   onClose,
   onSuccess,
 }: ReservationSheetProps) {
@@ -44,13 +48,11 @@ export function ReservationSheet({
     },
   });
 
-  // Keep form synced with props and reset state when opening
   useEffect(() => {
     setValue('horas', selectedSlots);
     setValue('aula_id', aulaId);
     setValue('fecha', format(fecha, 'yyyy-MM-dd'));
-    
-    // Reset success/error messages if the modal is opening for a new selection
+
     if (selectedSlots.length > 0) {
       setSuccessMsg('');
       setErrorMsg('');
@@ -64,10 +66,18 @@ export function ReservationSheet({
 
   const selectedGrado = watch('grado');
   const selectedSeccion = watch('seccion');
+  const isOpen = selectedSlots.length > 0;
 
-  const slotsText = selectedSlots
-    .map((h) => getAllHorarios().find((s) => s.hora === h)?.label)
-    .filter(Boolean)
+  const selectedHorario = useMemo(
+    () =>
+      selectedSlots
+        .map((hora) => getHorariosByTurno(turno).find((slot) => slot.hora === hora))
+        .filter(Boolean),
+    [selectedSlots, turno]
+  );
+
+  const slotsText = selectedHorario
+    .map((slot) => `${slot?.label} (${slot?.inicio} - ${slot?.fin})`)
     .join(', ');
 
   const onSubmit = async (data: ReservaFormData) => {
@@ -83,174 +93,156 @@ export function ReservationSheet({
       });
 
       if (result.success) {
-        setSuccessMsg('¡Reserva realizada con éxito!');
-        setTimeout(() => {
-          onSuccess();
-        }, 1500);
+        setSuccessMsg('Reserva registrada correctamente');
+        setTimeout(onSuccess, 1100);
       } else {
-        setErrorMsg(result.error || 'Error al crear la reserva');
+        setErrorMsg(result.error || 'No se pudo crear la reserva');
       }
     } catch {
-      setErrorMsg('Error de conexión. Inténtalo nuevamente.');
+      setErrorMsg('No se pudo conectar. Intenta nuevamente.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const isOpen = selectedSlots.length > 0;
-
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Overlay/Scrim */}
           <motion.div
             key="scrim"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-on-background/40 z-40"
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-40 bg-slate-950/45"
             onClick={onClose}
           />
 
-          {/* Bottom Sheet / Modal Container */}
-          <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center pointer-events-none">
+          <div className="fixed inset-0 z-50 flex items-end justify-center p-0 pointer-events-none lg:items-center lg:p-4">
             <motion.div
               key="sheet"
-              initial={{ y: '100vh' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100vh' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 38 }}
-              className="pointer-events-auto w-full lg:max-w-lg bg-surface rounded-t-2xl lg:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.12)] lg:shadow-2xl px-container-padding lg:px-8 pt-4 lg:pt-6 pb-8 lg:pb-8 flex flex-col gap-4 border-t lg:border border-outline-variant"
-              style={{ maxHeight: '90vh', overflowY: 'auto' }}
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 28 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="pointer-events-auto max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-xl lg:max-w-[560px] lg:rounded-3xl lg:p-6"
             >
-              {/* Handle (solo móvil) */}
-              <div className="lg:hidden w-12 h-1.5 bg-outline-variant/50 rounded-full mx-auto mb-2" />
-
-            <div className="flex justify-between items-center">
-              <h2 className="text-headline-md font-semibold text-on-surface">Nueva Reserva</h2>
-              <button
-                onClick={onClose}
-                className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors"
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <p className="text-body-md text-secondary -mt-2">
-              {slotsText} — Aula AIP {aulaId}
-            </p>
-
-            {successMsg ? (
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="flex flex-col items-center gap-3 py-6"
-              >
-                <div className="w-16 h-16 rounded-full bg-[#DCFCE7] flex items-center justify-center">
-                  <span
-                    className="material-symbols-outlined text-[32px] text-[#065F46]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    check_circle
-                  </span>
-                </div>
-                <p className="text-headline-md font-semibold text-on-surface">{successMsg}</p>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-                {/* Docente */}
+              <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
-                  <label className="block text-label-md text-on-surface-variant mb-1">
-                    Docente
-                  </label>
-                  <input
-                    {...register('docente')}
-                    type="text"
-                    placeholder="Ej. Juan Pérez"
-                    className="w-full h-10 px-3 bg-[#F3F4F6] border-none rounded-lg text-body-md focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none transition-colors"
-                  />
-                  {errors.docente && (
-                    <p className="text-label-sm text-error mt-1">{errors.docente.message}</p>
-                  )}
+                  <p className="text-xs font-semibold uppercase text-slate-500">Paso final</p>
+                  <h2 className="mt-1 text-xl font-bold text-slate-950">Confirmar reserva</h2>
+                  <p className="mt-1 text-sm text-slate-500 text-pretty">
+                    Completa los datos del docente y confirma el horario seleccionado.
+                  </p>
                 </div>
-
-                {/* Grado */}
-                <div>
-                  <label className="block text-label-md text-on-surface-variant mb-2">
-                    Grado
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {GRADOS.map((grado) => (
-                      <button
-                        key={grado}
-                        type="button"
-                        onClick={() => setValue('grado', grado)}
-                        className={`chip ${selectedGrado === grado ? 'chip-selected' : ''}`}
-                      >
-                        {grado}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.grado && (
-                    <p className="text-label-sm text-error mt-1">{errors.grado.message}</p>
-                  )}
-                </div>
-
-                {/* Sección */}
-                <div>
-                  <label className="block text-label-md text-on-surface-variant mb-2">
-                    Sección
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {SECCIONES.map((seccion) => (
-                      <button
-                        key={seccion}
-                        type="button"
-                        onClick={() => setValue('seccion', seccion)}
-                        className={`chip ${selectedSeccion === seccion ? 'chip-selected' : ''}`}
-                      >
-                        {seccion}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.seccion && (
-                    <p className="text-label-sm text-error mt-1">{errors.seccion.message}</p>
-                  )}
-                </div>
-
-                {/* Error message */}
-                {errorMsg && (
-                  <div className="bg-error-container text-on-error-container rounded-lg px-3 py-2 text-body-md">
-                    {errorMsg}
-                  </div>
-                )}
-
-                {/* Submit */}
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full h-12 bg-primary-container text-on-primary font-medium text-body-lg rounded-xl mt-2 hover:bg-primary-container/90 active:scale-[0.98] transition-all flex justify-center items-center gap-2 shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
+                <button
+                  onClick={onClose}
+                  className="flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50"
+                  aria-label="Cerrar reserva"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <span className="material-symbols-outlined animate-spin text-[20px]">
-                        progress_activity
-                      </span>
-                      Reservando...
-                    </>
-                  ) : (
-                    <>
-                      <span className="material-symbols-outlined text-[20px]">event_available</span>
-                      Reservar Aula
-                    </>
+                  <X size={19} />
+                </button>
+              </div>
+
+              <div className="mb-5 grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                <div className="flex items-center gap-2">
+                  <DoorOpen size={17} className="text-slate-500" />
+                  <span className="font-semibold">Aula AIP {aulaId}</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <CalendarCheck2 size={17} className="mt-0.5 text-slate-500" />
+                  <span>{slotsText}</span>
+                </div>
+              </div>
+
+              {successMsg ? (
+                <motion.div
+                  initial={{ scale: 0.96, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="flex flex-col items-center gap-3 py-8 text-center"
+                >
+                  <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                    <CheckCircle2 size={30} />
+                  </div>
+                  <p className="text-lg font-bold text-slate-950">{successMsg}</p>
+                  <p className="text-sm text-slate-500">La disponibilidad se actualizará en unos segundos.</p>
+                </motion.div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div>
+                    <label className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <UserRound size={17} />
+                      Nombre del docente
+                    </label>
+                    <input
+                      {...register('docente')}
+                      type="text"
+                      placeholder="Ej. Juan Pérez"
+                      className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition-colors focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                    />
+                    {errors.docente && <p className="mt-1 text-sm text-error">{errors.docente.message}</p>}
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-slate-700">Grado</p>
+                    <div className="grid grid-cols-5 gap-2">
+                      {GRADOS.map((grado) => (
+                        <button
+                          key={grado}
+                          type="button"
+                          onClick={() => setValue('grado', grado)}
+                          className={`h-10 rounded-xl border text-sm font-semibold transition-colors ${
+                            selectedGrado === grado
+                              ? 'border-slate-950 bg-slate-950 text-white'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {grado}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.grado && <p className="mt-1 text-sm text-error">{errors.grado.message}</p>}
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-slate-700">Sección</p>
+                    <div className="grid grid-cols-5 gap-2">
+                      {SECCIONES.map((seccion) => (
+                        <button
+                          key={seccion}
+                          type="button"
+                          onClick={() => setValue('seccion', seccion)}
+                          className={`h-10 rounded-xl border text-sm font-semibold transition-colors ${
+                            selectedSeccion === seccion
+                              ? 'border-slate-950 bg-slate-950 text-white'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {seccion}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.seccion && <p className="mt-1 text-sm text-error">{errors.seccion.message}</p>}
+                  </div>
+
+                  {errorMsg && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                      {errorMsg}
+                    </div>
                   )}
-                </motion.button>
-              </form>
-            )}
-          </motion.div>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 text-sm font-bold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-60"
+                  >
+                    {isSubmitting ? <Loader2 className="animate-spin" size={18} /> : <CalendarCheck2 size={18} />}
+                    {isSubmitting ? 'Registrando reserva...' : 'Confirmar reserva'}
+                  </button>
+                </form>
+              )}
+            </motion.div>
           </div>
         </>
       )}

@@ -1,8 +1,9 @@
 'use client';
 
 import { Fragment } from 'react';
-
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { Utensils } from 'lucide-react';
+import { APP_TURNO } from '@/lib/app-config';
 import { HORARIOS_MANANA, HORARIOS_TARDE, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
 import { Reserva, Turno } from '@/types';
 import { ScheduleSlot } from './schedule-slot';
@@ -11,24 +12,23 @@ interface ScheduleListProps {
   reservas: Reserva[];
   selectedSlots: number[];
   isBlocked: boolean;
-  aulaKey: string; // Para re-animar al cambiar aula/fecha
+  aulaKey: string;
   turno?: Turno;
   onToggleSlot: (hora: number) => void;
+  onRequestDelete?: (reserva: Reserva) => void;
 }
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-    },
+    transition: { staggerChildren: 0.035 },
   },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.25 } },
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.18 } },
 };
 
 export function ScheduleList({
@@ -36,19 +36,21 @@ export function ScheduleList({
   selectedSlots,
   isBlocked,
   aulaKey,
-  turno = 'mañana',
+  turno = APP_TURNO,
   onToggleSlot,
+  onRequestDelete,
 }: ScheduleListProps) {
   const reservasPorHora = reservas.reduce(
-    (acc, r) => {
-      acc[r.hora] = r;
+    (acc, reserva) => {
+      acc[reserva.hora] = reserva;
       return acc;
     },
     {} as Record<number, Reserva>
   );
 
   const activeHorarios = turno === 'mañana' ? HORARIOS_MANANA : HORARIOS_TARDE;
-  const activeRecreo = turno === 'mañana' ? RECREO_DESPUES_DE_HORA.manana : RECREO_DESPUES_DE_HORA.tarde;
+  const activeRecreo =
+    turno === 'mañana' ? RECREO_DESPUES_DE_HORA.manana : RECREO_DESPUES_DE_HORA.tarde;
 
   return (
     <AnimatePresence mode="wait">
@@ -57,8 +59,8 @@ export function ScheduleList({
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-3 pb-24 lg:pb-0"
+        exit={{ opacity: 0, transition: { duration: 0.12 } }}
+        className="grid grid-cols-1 gap-3 pb-24 lg:grid-cols-2 lg:pb-0"
       >
         {activeHorarios.map((slot) => {
           const showRecreo = slot.hora === activeRecreo + 1;
@@ -68,14 +70,10 @@ export function ScheduleList({
               {showRecreo && (
                 <motion.div
                   variants={itemVariants}
-                  className="col-span-1 lg:col-span-2 bg-[#FEE2E2] rounded-xl p-3 flex flex-col md:flex-row items-center justify-center gap-2 border border-[#FCA5A5]"
+                  className="col-span-1 flex h-11 items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 text-sm font-bold text-red-700 lg:col-span-2"
                 >
-                  <span className="material-symbols-outlined text-[#DC2626]">
-                    restaurant
-                  </span>
-                  <p className="text-sm font-semibold text-[#B91C1C]">
-                    RECREO
-                  </p>
+                  <Utensils size={16} />
+                  RECREO
                 </motion.div>
               )}
 
@@ -86,6 +84,7 @@ export function ScheduleList({
                   isSelected={selectedSlots.includes(slot.hora)}
                   isBlocked={isBlocked}
                   onToggle={onToggleSlot}
+                  onRequestDelete={onRequestDelete}
                 />
               </motion.div>
             </Fragment>

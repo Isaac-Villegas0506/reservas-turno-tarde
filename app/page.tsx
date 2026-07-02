@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useTransition } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { format, isWeekend } from 'date-fns';
 import { Header } from '@/components/header';
 import { ClassroomSelector } from '@/components/classroom-selector';
@@ -9,10 +9,12 @@ import { ScheduleList } from '@/components/schedule-list';
 import { ReservationSheet } from '@/components/reservation-sheet';
 import { BottomNav } from '@/components/bottom-nav';
 import { HolidayBanner, BlockedBanner } from '@/components/holiday-banner';
-import { HorariosAIP } from '@/components/horarios-aip';
+import { DeleteRequestModal } from '@/components/delete-request-modal';
 import { getReservasPorFechaYAula } from '@/lib/actions/reservas';
 import { getBloqueoByFecha } from '@/lib/actions/bloqueos';
+import { getPublicAppSettings } from '@/lib/actions/settings';
 import { getFeriado } from '@/lib/holidays';
+import { APP_TURNO } from '@/lib/app-config';
 import { Reserva, Bloqueo, Turno } from '@/types';
 
 export default function Home() {
@@ -24,38 +26,55 @@ export default function Home() {
   const [selectedSlots, setSelectedSlots] = useState<number[]>([]);
   const [reservas, setReservas] = useState<Reserva[]>([]);
   const [bloqueo, setBloqueo] = useState<Bloqueo | null>(null);
-  const [turno, setTurno] = useState<Turno>('mañana');
-  const [isPending, startTransition] = useTransition();
+  const [turno, setTurno] = useState<Turno>(APP_TURNO);
+  const [appTitle, setAppTitle] = useState('');
+  const [deleteRequestReserva, setDeleteRequestReserva] = useState<Reserva | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const fechaStr = format(selectedDate, 'yyyy-MM-dd');
   const feriado = getFeriado(fechaStr);
   const isWeekendDay = isWeekend(selectedDate);
   const isDayBlocked = !!bloqueo || !!feriado || isWeekendDay;
 
-  // Cargar datos cuando cambia fecha o aula
   const loadData = useCallback(async (fecha: string, aulaId: number) => {
-    startTransition(async () => {
+    await Promise.resolve();
+    setIsLoading(true);
+    setLoadError('');
+
+    try {
       const [reservasResult, bloqueoResult] = await Promise.all([
         getReservasPorFechaYAula(fecha, aulaId),
         getBloqueoByFecha(fecha),
       ]);
+
       if (reservasResult.success) {
         setReservas(reservasResult.data || []);
+      } else {
+        setReservas([]);
+        setLoadError(reservasResult.error || 'No se pudieron cargar las reservas.');
       }
       setBloqueo(bloqueoResult);
-    });
+    } catch {
+      setReservas([]);
+      setBloqueo(null);
+      setLoadError('No se pudo conectar con la base de datos.');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    loadData(fechaStr, selectedAula);
-    setSelectedSlots([]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadData(fechaStr, selectedAula);
   }, [fechaStr, selectedAula, loadData]);
 
   useEffect(() => {
-    const savedTurno = localStorage.getItem('aip_turno');
-    if (savedTurno === 'mañana' || savedTurno === 'tarde') {
-      setTurno(savedTurno);
-    }
+    getPublicAppSettings().then((settings) => {
+      setTurno(settings.turno);
+      setAppTitle(settings.app_title);
+      setSelectedSlots([]);
+    });
   }, []);
 
   const handleDateChange = (date: Date) => {
@@ -66,12 +85,6 @@ export default function Home() {
   const handleAulaChange = (aula: number) => {
     setSelectedAula(aula);
     setSelectedSlots([]);
-  };
-
-  const handleTurnoChange = (newTurno: Turno) => {
-    setTurno(newTurno);
-    setSelectedSlots([]);
-    localStorage.setItem('aip_turno', newTurno);
   };
 
   const handleToggleSlot = (hora: number) => {
@@ -87,57 +100,66 @@ export default function Home() {
 
   const handleReservaSuccess = () => {
     setSelectedSlots([]);
-    loadData(fechaStr, selectedAula);
+    void loadData(fechaStr, selectedAula);
+  };
+
+  const handleRequestDelete = (reserva: Reserva) => {
+    setDeleteRequestReserva(reserva);
   };
 
   const aulaKey = `${selectedAula}-${fechaStr}`;
 
   return (
-    <div className="flex flex-col min-h-screen pb-20 lg:pb-0 bg-[#B3F2B3]">
-      <Header fecha={selectedDate} turno={turno} onChangeTurno={handleTurnoChange} />
+    <div className="flex min-h-screen flex-col bg-[#F7F8FA] pb-20 lg:pb-0">
+      <Header fecha={selectedDate} turno={turno} title={appTitle} />
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col lg:flex-row gap-stack-lg lg:gap-8">
-        
-        {/* Columna Izquierda (Controles) */}
-        <div className="w-full lg:w-80 xl:w-96 flex flex-col gap-stack-lg shrink-0 lg:bg-surface lg:rounded-2xl lg:shadow-sm lg:p-6 lg:border lg:border-outline-variant/30 lg:h-fit">
-          <div className="flex flex-col gap-2">
-            <h2 className="hidden lg:block text-headline-sm font-semibold text-on-surface mb-2">Filtros</h2>
-            <ClassroomSelector selected={selectedAula} onChange={handleAulaChange} />
-          </div>
-          
-          <div className="flex flex-col gap-2">
-            <h3 className="hidden lg:block text-label-lg font-medium text-on-surface-variant">Fecha de reserva</h3>
-            <DateSelector selectedDate={selectedDate} onDateChange={handleDateChange} />
-          </div>
-          
-          {/* Opcional: Podríamos poner un mini-calendario aquí en el futuro */}
-        </div>
+      <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-5 lg:flex-row lg:gap-6 lg:px-6 lg:py-7">
+        <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:h-fit lg:w-[320px]">
+          <div className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:p-5">
+            <div className="flex flex-col gap-2">
+              <h2 className="hidden text-lg font-bold text-slate-950 lg:block">Reserva rápida</h2>
+              <p className="hidden text-sm leading-6 text-slate-600 lg:block">
+                Elige aula, fecha y un horario disponible.
+              </p>
+              <ClassroomSelector selected={selectedAula} onChange={handleAulaChange} />
+            </div>
 
-        {/* Columna Derecha (Contenido Principal) */}
-        <div className="flex-1 flex flex-col gap-stack-lg">
-          {/* Loading state */}
-          {isPending && (
+            <div className="flex flex-col gap-2">
+              <h3 className="hidden text-xs font-bold uppercase text-slate-500 lg:block">
+                Fecha de reserva
+              </h3>
+              <DateSelector selectedDate={selectedDate} onDateChange={handleDateChange} />
+            </div>
+          </div>
+        </aside>
+
+        <section className="flex flex-1 flex-col gap-5">
+          {isLoading && (
             <div className="flex justify-center py-12">
-              <span className="material-symbols-outlined animate-spin text-primary text-4xl">
+              <span className="material-symbols-outlined animate-spin text-4xl text-primary">
                 progress_activity
               </span>
             </div>
           )}
 
-          {/* Banners de advertencia */}
-          {!isPending && feriado && <HolidayBanner nombreFeriado={feriado} />}
-          {!isPending && !feriado && bloqueo && <BlockedBanner motivo={bloqueo.motivo} />}
-          {!isPending && isWeekendDay && !feriado && (
-            <div className="bg-surface-container rounded-xl p-4 text-center">
-              <p className="text-body-md text-secondary">
-                Los fines de semana no tienen reservas disponibles
+          {!isLoading && loadError && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700 shadow-sm">
+              {loadError}
+            </div>
+          )}
+
+          {!isLoading && feriado && <HolidayBanner nombreFeriado={feriado} />}
+          {!isLoading && !feriado && bloqueo && <BlockedBanner motivo={bloqueo.motivo} />}
+          {!isLoading && isWeekendDay && !feriado && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm">
+              <p className="text-sm font-medium text-slate-600">
+                Los fines de semana no tienen reservas disponibles.
               </p>
             </div>
           )}
 
-          {/* Lista de horarios */}
-          {!isPending && (
-            <div className="lg:bg-surface lg:rounded-2xl lg:shadow-sm lg:p-6 lg:border lg:border-outline-variant/30">
+          {!isLoading && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:p-5">
               <ScheduleList
                 reservas={reservas}
                 selectedSlots={selectedSlots}
@@ -145,23 +167,32 @@ export default function Home() {
                 aulaKey={aulaKey}
                 turno={turno}
                 onToggleSlot={handleToggleSlot}
+                onRequestDelete={handleRequestDelete}
               />
             </div>
           )}
-        </div>
+        </section>
       </main>
 
-
-      {/* Bottom Sheet de reserva */}
       <ReservationSheet
         selectedSlots={selectedSlots}
         aulaId={selectedAula}
         fecha={selectedDate}
+        turno={turno}
         onClose={handleCloseSheet}
         onSuccess={handleReservaSuccess}
       />
 
-      {/* Navegación inferior móvil */}
+      <DeleteRequestModal
+        reserva={deleteRequestReserva}
+        turno={turno}
+        onClose={() => setDeleteRequestReserva(null)}
+        onSubmitted={() => {
+          setDeleteRequestReserva(null);
+          void loadData(fechaStr, selectedAula);
+        }}
+      />
+
       <BottomNav
         aulaSeleccionada={selectedAula}
         onAulaChange={handleAulaChange}

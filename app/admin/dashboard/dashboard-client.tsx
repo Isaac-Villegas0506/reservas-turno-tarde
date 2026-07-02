@@ -1,11 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { logoutAdmin } from '@/lib/actions/admin';
+import { BarChart3, CalendarCheck2, CalendarDays, DoorOpen, UsersRound } from 'lucide-react';
 import { Reserva } from '@/types';
 import { GRADOS, SECCIONES } from '@/lib/schedule';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { AdminSection, AdminShell } from '@/components/admin-shell';
 
 interface AdminDashboardClientProps {
   reservasHoy: Reserva[];
@@ -17,37 +15,33 @@ interface AdminDashboardClientProps {
 }
 
 function StatCard({
-  icon,
+  icon: Icon,
   label,
   value,
-  color = 'primary',
+  helper,
 }: {
-  icon: string;
+  icon: typeof CalendarCheck2;
   label: string;
   value: number | string;
-  color?: string;
+  helper?: string;
 }) {
-  const colorMap: Record<string, string> = {
-    primary: 'bg-primary-container/30 text-primary',
-    green: 'bg-[#DCFCE7] text-[#065F46]',
-    orange: 'bg-[#FFF7ED] text-[#9A3412]',
-    blue: 'bg-[#EFF6FF] text-[#1D4ED8]',
-  };
-
   return (
-    <div className="bg-surface rounded-xl border border-outline-variant p-4 flex items-center gap-3">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${colorMap[color]}`}>
-        <span className="material-symbols-outlined text-[20px]">{icon}</span>
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-slate-500">{label}</p>
+          <p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">{value}</p>
+        </div>
+        <div className="flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <Icon size={21} />
+        </div>
       </div>
-      <div>
-        <p className="text-headline-md font-bold text-on-surface">{value}</p>
-        <p className="text-label-sm text-secondary">{label}</p>
-      </div>
+      {helper && <p className="mt-3 text-xs font-medium text-slate-500">{helper}</p>}
     </div>
   );
 }
 
-function BarChart({
+function BarList({
   data,
   keys,
   total,
@@ -57,24 +51,25 @@ function BarChart({
   total: number;
 }) {
   if (total === 0) {
-    return <p className="text-label-md text-secondary py-2">Sin datos esta semana</p>;
+    return (
+      <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-sm text-slate-500">
+        Sin datos esta semana.
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="space-y-3">
       {keys.map((key) => {
         const count = data[key] || 0;
         const pct = total > 0 ? (count / total) * 100 : 0;
         return (
-          <div key={key} className="flex items-center gap-2">
-            <span className="text-label-sm text-secondary w-8 text-right shrink-0">{key}</span>
-            <div className="flex-1 bg-surface-container rounded-full h-2">
-              <div
-                className="bg-primary-container rounded-full h-2 transition-all duration-500"
-                style={{ width: `${pct}%` }}
-              />
+          <div key={key} className="grid grid-cols-[42px_1fr_34px] items-center gap-3">
+            <span className="text-right text-sm font-semibold text-slate-600">{key}</span>
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-slate-900" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-label-sm text-on-surface-variant w-4 shrink-0">{count}</span>
+            <span className="text-sm font-semibold tabular-nums text-slate-500">{count}</span>
           </div>
         );
       })}
@@ -90,132 +85,38 @@ export function AdminDashboardClient({
   porGrado,
   porSeccion,
 }: AdminDashboardClientProps) {
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    await logoutAdmin();
-    router.push('/admin');
-    router.refresh();
-  };
-
-  const fechaHoy = format(new Date(), "EEEE d 'de' MMMM, yyyy", { locale: es });
   const totalSemana = reservasSemana.length;
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6]">
-      {/* Header Admin */}
-      <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
-        <div className="max-w-[1200px] mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <img 
-              src="/logopl.png" 
-              alt="Logo AIP" 
-              className="w-10 h-10 object-contain" 
-            />
-            <div>
-              <h1 className="text-headline-lg-mobile font-extrabold text-primary">Panel Admin</h1>
-              <p className="text-body-md text-secondary mt-0.5 capitalize">{fechaHoy}</p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 text-label-md text-secondary hover:text-on-surface transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">logout</span>
-            Salir
-          </button>
-        </div>
-      </header>
+    <AdminShell
+      title="Resumen"
+      description="Vista rápida del uso de aulas, reservas del día y actividad semanal."
+      eyebrow="Panel de administración"
+    >
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={CalendarCheck2} label="Reservas hoy" value={reservasHoy.length} helper="Solo del turno activo" />
+        <StatCard icon={CalendarDays} label="Esta semana" value={totalSemana} helper="Lunes a viernes" />
+        <StatCard icon={DoorOpen} label="AIP 1" value={totalAula1} helper="Reservas acumuladas" />
+        <StatCard icon={DoorOpen} label="AIP 2" value={totalAula2} helper="Reservas acumuladas" />
+      </div>
 
-      <main className="max-w-[1200px] mx-auto px-gutter py-stack-md flex flex-col gap-stack-lg lg:gap-8">
-        {/* Nav Links */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <button
-            onClick={() => router.push('/admin/dashboard/reservas')}
-            className="bg-surface border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:bg-surface-container transition-colors text-left"
-          >
-            <span className="material-symbols-outlined text-primary text-[24px]">event_note</span>
-            <div>
-              <p className="text-body-md font-semibold text-on-surface">Reservas</p>
-              <p className="text-label-sm text-secondary">Ver y gestionar</p>
-            </div>
-          </button>
-          <button
-            onClick={() => router.push('/admin/dashboard/bloqueos')}
-            className="bg-surface border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:bg-surface-container transition-colors text-left"
-          >
-            <span className="material-symbols-outlined text-[#F97316] text-[24px]">block</span>
-            <div>
-              <p className="text-body-md font-semibold text-on-surface">Bloqueos</p>
-              <p className="text-label-sm text-secondary">Bloquear fechas</p>
-            </div>
-          </button>
-          <button
-            onClick={() => router.push('/admin/dashboard/reportes')}
-            className="bg-surface border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:bg-surface-container transition-colors text-left"
-          >
-            <span className="material-symbols-outlined text-[#0B7A3E] text-[24px]">bar_chart</span>
-            <div>
-              <p className="text-body-md font-semibold text-on-surface">Reportes</p>
-              <p className="text-label-sm text-secondary">Estadísticas mensuales</p>
-            </div>
-          </button>
-        </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_1fr]">
+        <AdminSection
+          title="Uso por grado"
+          description="Distribución de reservas de la semana actual."
+          actions={<UsersRound size={20} className="text-slate-400" />}
+        >
+          <BarList data={porGrado} keys={GRADOS} total={totalSemana} />
+        </AdminSection>
 
-        {/* Row 1: Stats y Aulas */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-stack-lg lg:gap-8">
-          {/* Stats del día */}
-          <section>
-            <h2 className="text-headline-md font-semibold text-on-surface mb-3">Hoy</h2>
-            <div className="grid grid-cols-2 gap-3 lg:gap-4">
-              <StatCard
-                icon="event_available"
-                label="Reservas hoy"
-                value={reservasHoy.length}
-                color="primary"
-              />
-              <StatCard
-                icon="calendar_month"
-                label="Esta semana"
-                value={totalSemana}
-                color="blue"
-              />
-            </div>
-          </section>
-
-          {/* Uso por aula */}
-          <section>
-            <h2 className="text-headline-md font-semibold text-on-surface mb-3">Uso por aula</h2>
-            <div className="grid grid-cols-2 gap-3 lg:gap-4">
-              <StatCard icon="meeting_room" label="Aula AIP 1" value={totalAula1} color="green" />
-              <StatCard icon="meeting_room" label="Aula AIP 2" value={totalAula2} color="orange" />
-            </div>
-          </section>
-        </div>
-
-        {/* Row 2: Gráficos */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-stack-lg lg:gap-8 pb-8">
-          {/* Uso por grado */}
-          <section>
-            <h2 className="text-headline-md font-semibold text-on-surface mb-3">
-              Uso por grado <span className="text-label-md text-secondary font-normal">(esta semana)</span>
-            </h2>
-            <div className="bg-surface border border-outline-variant rounded-xl p-4 lg:p-6 h-[calc(100%-2.5rem)]">
-              <BarChart data={porGrado} keys={GRADOS} total={totalSemana} />
-            </div>
-          </section>
-
-          {/* Uso por sección */}
-          <section>
-            <h2 className="text-headline-md font-semibold text-on-surface mb-3">
-              Uso por sección <span className="text-label-md text-secondary font-normal">(esta semana)</span>
-            </h2>
-            <div className="bg-surface border border-outline-variant rounded-xl p-4 lg:p-6 h-[calc(100%-2.5rem)]">
-              <BarChart data={porSeccion} keys={SECCIONES} total={totalSemana} />
-            </div>
-          </section>
-        </div>
-      </main>
-    </div>
+        <AdminSection
+          title="Uso por sección"
+          description="Cantidad de reservas registradas por sección."
+          actions={<BarChart3 size={20} className="text-slate-400" />}
+        >
+          <BarList data={porSeccion} keys={SECCIONES} total={totalSemana} />
+        </AdminSection>
+      </div>
+    </AdminShell>
   );
 }

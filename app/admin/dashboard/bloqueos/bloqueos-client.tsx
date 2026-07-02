@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { CalendarOff, Edit3, Plus, Save, Trash2, X } from 'lucide-react';
 import { crearBloqueo, editarBloqueo, eliminarBloqueo } from '@/lib/actions/bloqueos';
 import { Bloqueo } from '@/types';
 import { ConfirmModal } from '@/components/confirm-modal';
+import { AdminSection, AdminShell } from '@/components/admin-shell';
 import { MOTIVOS_BLOQUEO } from '@/lib/schedule';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 
 interface BloqueosAdminClientProps {
   bloqueos: Bloqueo[];
@@ -21,7 +23,6 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
   const [bloqueoToDelete, setBloqueoToDelete] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-
   const [formData, setFormData] = useState({
     fecha: '',
     motivo: MOTIVOS_BLOQUEO[0] as string,
@@ -34,27 +35,30 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
     setEditingBloqueo(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const startCreate = () => {
+    setEditingBloqueo(null);
+    setFormData({ fecha: '', motivo: MOTIVOS_BLOQUEO[0] });
+    setShowForm(true);
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setIsSubmitting(true);
     setError('');
 
     try {
-      let result;
-      if (editingBloqueo) {
-        result = await editarBloqueo(editingBloqueo.id, formData);
-      } else {
-        result = await crearBloqueo(formData);
-      }
+      const result = editingBloqueo
+        ? await editarBloqueo(editingBloqueo.id, formData)
+        : await crearBloqueo(formData);
 
       if (result.success) {
         resetForm();
         router.refresh();
       } else {
-        setError(result.error || 'Error al guardar bloqueo');
+        setError(result.error || 'No se pudo guardar el bloqueo');
       }
     } catch {
-      setError('Error de conexión');
+      setError('No se pudo conectar. Intenta nuevamente.');
     } finally {
       setIsSubmitting(false);
     }
@@ -64,10 +68,6 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
     setEditingBloqueo(bloqueo);
     setFormData({ fecha: bloqueo.fecha, motivo: bloqueo.motivo });
     setShowForm(true);
-  };
-
-  const handleDelete = (id: string) => {
-    setBloqueoToDelete(id);
   };
 
   const confirmDelete = async () => {
@@ -81,8 +81,7 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
 
   const formatFecha = (fecha: string) => {
     try {
-      const d = new Date(fecha + 'T00:00:00');
-      return format(d, "EEEE d 'de' MMMM, yyyy", { locale: es });
+      return format(new Date(fecha + 'T00:00:00'), "EEEE d 'de' MMMM, yyyy", { locale: es });
     } catch {
       return fecha;
     }
@@ -93,152 +92,115 @@ export function BloqueosAdminClient({ bloqueos }: BloqueosAdminClientProps) {
       <ConfirmModal
         isOpen={!!bloqueoToDelete}
         title="Eliminar bloqueo"
-        message="¿Estás seguro de que deseas eliminar este bloqueo? Las aulas volverán a estar disponibles para reserva."
+        message="La fecha volverá a estar disponible para reservas."
         confirmText="Eliminar"
-        isDestructive={true}
+        isDestructive
         onConfirm={confirmDelete}
         onCancel={() => setBloqueoToDelete(null)}
       />
 
-      <div className="min-h-screen bg-[#F8F8F6]">
-      {/* Header */}
-      <header className="bg-surface sticky top-0 z-40 px-container-padding py-stack-md border-b border-outline-variant">
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <button
-            onClick={() => router.push('/admin/dashboard')}
-            className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant"
-          >
-            <span className="material-symbols-outlined">arrow_back</span>
+      <AdminShell
+        title="Bloqueos"
+        description="Cierra fechas completas cuando hay mantenimiento, simulacros o actividades institucionales."
+        eyebrow={`${bloqueos.length} fechas bloqueadas`}
+        actions={
+          <button onClick={startCreate} className="inline-flex h-11 items-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
+            <Plus size={18} />
+            Nuevo bloqueo
           </button>
-          <div className="flex-1">
-            <h1 className="text-headline-lg-mobile font-bold text-on-surface">Bloqueos</h1>
-            <p className="text-label-sm text-secondary">{bloqueos.length} fechas bloqueadas</p>
-          </div>
-          <button
-            onClick={() => { setEditingBloqueo(null); setFormData({ fecha: '', motivo: MOTIVOS_BLOQUEO[0] }); setShowForm(true); }}
-            className="flex items-center gap-1.5 bg-primary-container text-on-primary px-3 py-1.5 rounded-full text-label-md font-medium"
+        }
+      >
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[420px_1fr]">
+          <AdminSection
+            title={editingBloqueo ? 'Editar bloqueo' : 'Crear bloqueo'}
+            description="Selecciona la fecha y el motivo que verán los docentes."
           >
-            <span className="material-symbols-outlined text-[16px]">add</span>
-            Nuevo
-          </button>
+            {!showForm ? (
+              <button onClick={startCreate} className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm font-semibold text-slate-500 hover:bg-slate-100">
+                <CalendarOff size={24} />
+                Crear un bloqueo
+              </button>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-slate-700">{editingBloqueo ? 'Actualizando fecha' : 'Nueva fecha cerrada'}</p>
+                  <button type="button" onClick={resetForm} className="flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+                    <X size={17} />
+                  </button>
+                </div>
+
+                <label className="block">
+                  <span className="mb-1 block text-sm font-semibold text-slate-700">Fecha</span>
+                  <input
+                    type="date"
+                    required
+                    value={formData.fecha}
+                    onChange={(event) => setFormData({ ...formData, fecha: event.target.value })}
+                    className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  />
+                </label>
+
+                <div>
+                  <p className="mb-2 text-sm font-semibold text-slate-700">Motivo</p>
+                  <div className="flex flex-wrap gap-2">
+                    {MOTIVOS_BLOQUEO.map((motivo) => (
+                      <button
+                        key={motivo}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, motivo })}
+                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${formData.motivo === motivo ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                      >
+                        {motivo}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</div>}
+
+                <button type="submit" disabled={isSubmitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60">
+                  <Save size={18} />
+                  {isSubmitting ? 'Guardando...' : editingBloqueo ? 'Actualizar bloqueo' : 'Crear bloqueo'}
+                </button>
+              </form>
+            )}
+          </AdminSection>
+
+          <AdminSection title="Fechas bloqueadas" description="Estas fechas no aceptan reservas en la página pública.">
+            {bloqueos.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                No hay fechas bloqueadas.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {bloqueos.map((bloqueo) => (
+                  <article key={bloqueo.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
+                          <CalendarOff size={19} />
+                        </div>
+                        <div>
+                          <p className="font-bold capitalize text-slate-950">{formatFecha(bloqueo.fecha)}</p>
+                          <p className="mt-1 text-sm text-slate-500">{bloqueo.motivo}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={() => handleEdit(bloqueo)} className="flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Editar bloqueo">
+                          <Edit3 size={17} />
+                        </button>
+                        <button onClick={() => setBloqueoToDelete(bloqueo.id)} disabled={deletingId === bloqueo.id} className="flex size-9 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-60" aria-label="Eliminar bloqueo">
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </AdminSection>
         </div>
-      </header>
-
-      <main className="max-w-2xl mx-auto px-gutter py-stack-md flex flex-col gap-4">
-        {/* Formulario */}
-        {showForm && (
-          <div className="bg-surface border border-outline-variant rounded-xl p-4 flex flex-col gap-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-body-md font-semibold text-on-surface">
-                {editingBloqueo ? 'Editar bloqueo' : 'Nuevo bloqueo'}
-              </h2>
-              <button onClick={resetForm} className="p-1 rounded-full hover:bg-surface-container">
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <div>
-                <label className="block text-label-md text-on-surface-variant mb-1">Fecha</label>
-                <input
-                  type="date"
-                  required
-                  value={formData.fecha}
-                  onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                  className="w-full h-10 px-3 bg-[#F3F4F6] rounded-lg text-body-md focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-label-md text-on-surface-variant mb-2">Motivo</label>
-                <div className="flex flex-wrap gap-2">
-                  {MOTIVOS_BLOQUEO.map((motivo) => (
-                    <button
-                      key={motivo}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, motivo })}
-                      className={`chip text-xs ${formData.motivo === motivo ? 'chip-selected' : ''}`}
-                    >
-                      {motivo}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {error && (
-                <div className="bg-error-container text-on-error-container rounded-lg px-3 py-2 text-body-md">
-                  {error}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-10 bg-primary-container text-on-primary font-medium rounded-xl flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {isSubmitting ? (
-                  <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-                ) : (
-                  <span className="material-symbols-outlined text-[18px]">save</span>
-                )}
-                {editingBloqueo ? 'Actualizar bloqueo' : 'Crear bloqueo'}
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* Lista de bloqueos */}
-        {bloqueos.length === 0 ? (
-          <div className="text-center py-12">
-            <span className="material-symbols-outlined text-[48px] text-outline-variant">event_available</span>
-            <p className="text-body-md text-secondary mt-2">No hay fechas bloqueadas</p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3 pb-8">
-            {bloqueos.map((bloqueo) => (
-              <div
-                key={bloqueo.id}
-                className="bg-surface border border-outline-variant rounded-xl p-4 flex items-start justify-between gap-3"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#FFF7ED] flex items-center justify-center shrink-0">
-                    <span
-                      className="material-symbols-outlined text-[#F97316] text-[18px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      block
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-body-md font-semibold text-on-surface capitalize">
-                      {formatFecha(bloqueo.fecha)}
-                    </p>
-                    <p className="text-label-sm text-secondary mt-0.5">{bloqueo.motivo}</p>
-                  </div>
-                </div>
-                <div className="flex gap-1 shrink-0">
-                  <button
-                    onClick={() => handleEdit(bloqueo)}
-                    className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">edit</span>
-                  </button>
-                  <button
-                    onClick={() => handleDelete(bloqueo.id)}
-                    disabled={deletingId === bloqueo.id}
-                    className="p-1.5 rounded-lg hover:bg-error-container text-error disabled:opacity-50"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {deletingId === bloqueo.id ? 'progress_activity' : 'delete'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+      </AdminShell>
     </>
   );
 }

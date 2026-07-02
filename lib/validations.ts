@@ -4,7 +4,7 @@ import { GRADOS, SECCIONES, MOTIVOS_BLOQUEO } from '@/lib/schedule';
 export const reservaSchema = z.object({
   fecha: z.string().min(1, 'La fecha es requerida'),
   aula_id: z.number().min(1).max(2),
-  horas: z.array(z.number().min(1).max(7)).min(1, 'Selecciona al menos una hora'),
+  horas: z.array(z.number().min(1).max(14)).min(1, 'Selecciona al menos una hora'),
   docente: z
     .string()
     .min(3, 'El nombre debe tener al menos 3 caracteres')

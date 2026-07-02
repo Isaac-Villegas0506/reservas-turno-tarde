@@ -1,4 +1,5 @@
-import { SlotHorario } from '@/types';
+import { SlotHorario, Turno } from '@/types';
+import { APP_TURNO } from '@/lib/app-config';
 
 export const HORARIOS_MANANA: SlotHorario[] = [
   { hora: 1, label: '1ra Hora', inicio: '07:15', fin: '08:00' },
@@ -20,7 +21,13 @@ export const HORARIOS_TARDE: SlotHorario[] = [
   { hora: 14, label: '7ma Hora', inicio: '17:50', fin: '18:35' },
 ];
 
-export const getAllHorarios = () => [...HORARIOS_MANANA, ...HORARIOS_TARDE];
+export const getHorariosByTurno = (turno: Turno = APP_TURNO) =>
+  turno === 'mañana' ? HORARIOS_MANANA : HORARIOS_TARDE;
+
+export const getHorasByTurno = (turno: Turno = APP_TURNO) =>
+  getHorariosByTurno(turno).map((slot) => slot.hora);
+
+export const getAllHorarios = () => getHorariosByTurno();
 
 export const RECREO_DESPUES_DE_HORA = {
   manana: 4,

@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AIP Reservas
 
-## Getting Started
+Sistema de reservas para aulas AIP separado por dominio/turno.
 
-First, run the development server:
+## Base de datos compartida
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Ejecuta primero la migración:
+
+```sql
+-- Supabase Dashboard > SQL Editor
+-- Copiar y ejecutar supabase/shared-turnos-migration.sql
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La migración permite que el turno mañana y tarde compartan la misma base de datos sin pisarse:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- agrega `turno` a `reservas`;
+- permite horas `1..14`;
+- crea `app_settings` por instancia/repositorio;
+- crea `solicitudes_eliminacion`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Instancia del repo
 
-## Learn More
+Cada repo/deploy debe tener un identificador único:
 
-To learn more about Next.js, take a look at the following resources:
+Repo mañana:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+NEXT_PUBLIC_APP_INSTANCE_ID=aip-manana
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Repo tarde:
 
-## Deploy on Vercel
+```env
+NEXT_PUBLIC_APP_INSTANCE_ID=aip-tarde
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Luego entra a `Admin > Configuración` y elige el turno de ese repo. Esa elección se guarda en `app_settings`, así ambos repos pueden usar la misma Supabase.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`NEXT_PUBLIC_APP_TURNO` y `NEXT_PUBLIC_APP_TITLE` quedan como fallback inicial si la tabla todavía no existe.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev
+```
+
+Abre [http://localhost:3000](http://localhost:3000).
+
+## Notificaciones WhatsApp
+
+En `Admin > Configuración` puedes guardar:
+
+- teléfono con código de país;
+- API key de CallMeBot;
+- estado activado/desactivado.
+
+La app envía una notificación cuando se crea una reserva y cuando un usuario solicita eliminar una reserva.
