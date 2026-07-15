@@ -7,16 +7,15 @@ import { Turno } from '@/types';
 
 interface HeaderProps {
   fecha: Date;
-  turno?: Turno;
   title?: string;
 }
 
-export function Header({ fecha, turno = 'mañana', title }: HeaderProps) {
+export function Header({ fecha, title }: HeaderProps) {
   const fechaFormateada = format(fecha, "EEEE, d 'de' MMMM", { locale: es });
   const fechaCapitalizada =
     fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
-  const turnoLabel = turno === 'mañana' ? 'Mañana' : 'Tarde';
-  const rango = turno === 'mañana' ? '07:15 - 12:45' : '13:05 - 18:35';
+  const turnoLabel = 'Tarde';
+  const rango = '13:05 - 18:35';
 
   return (
     <header className="sticky top-0 z-40 flex flex-col justify-center w-full border-b border-slate-200 bg-white/95 shadow-sm">

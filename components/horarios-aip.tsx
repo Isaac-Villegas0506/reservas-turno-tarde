@@ -30,87 +30,11 @@ export function HorariosAIP() {
           Horarios del Aula AIP
         </h2>
         <p className="text-gray-600 max-w-2xl mx-auto text-sm md:text-base">
-          Conoce la disponibilidad y organización del Aula de Innovación Pedagógica en los turnos de mañana y tarde.
+          Conoce la disponibilidad y organización del Aula de Innovación Pedagógica en el turno de tarde.
         </p>
       </div>
 
       <div className="space-y-8 relative z-10">
-        {/* Turno Mañana */}
-        <div className="bg-[#f2fbf4] rounded-2xl border border-green-100 shadow-sm overflow-hidden">
-          {/* Header Info */}
-          <div className="flex flex-col md:flex-row items-center justify-between p-4 md:p-6 gap-4 border-b border-green-100 bg-white/50">
-            
-            {/* Title & Time */}
-            <div className="flex items-center gap-3">
-              <Sun className="text-yellow-400 w-8 h-8" />
-              <h3 className="text-xl font-bold text-[#0e5c20]">Turno Mañana</h3>
-              <span className="bg-[#dcfce7] text-[#166534] px-3 py-1 rounded-full text-xs font-semibold ml-2">
-                7:00 AM - 12:45 PM
-              </span>
-            </div>
-
-            {/* Docente */}
-            <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-green-50">
-              <div className="bg-[#16a34a] p-2 rounded-full text-white">
-                <User size={20} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-gray-500 font-medium">Docente a cargo</span>
-                <span className="text-sm font-bold text-[#0e5c20] leading-tight">VALENZUELA TORRES</span>
-                <span className="text-[10px] text-gray-600 font-medium leading-tight">NOMBRES: JOHN ROBERTDH</span>
-              </div>
-            </div>
-
-            {/* Contacto */}
-            <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-green-50">
-              <div className="border-2 border-[#16a34a] p-1.5 rounded-full text-[#16a34a]">
-                <Phone size={18} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-gray-500 font-medium">Contacto</span>
-                <span className="text-sm font-bold text-gray-800 leading-tight">9999999999</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px]">
-              <thead>
-                <tr className="bg-[#0e5c20] text-white">
-                  <th className="py-3 px-4 text-center text-sm font-semibold border-r border-green-700 w-[180px]">Hora</th>
-                  <th className="py-3 px-4 text-center text-sm font-semibold border-r border-green-700">Lunes</th>
-                  <th className="py-3 px-4 text-center text-sm font-semibold border-r border-green-700">Martes</th>
-                  <th className="py-3 px-4 text-center text-sm font-semibold border-r border-green-700">Miércoles</th>
-                  <th className="py-3 px-4 text-center text-sm font-semibold border-r border-green-700">Jueves</th>
-                  <th className="py-3 px-4 text-center text-sm font-semibold">Viernes</th>
-                </tr>
-              </thead>
-              <tbody className="bg-[#f2fbf4]">
-                {[
-                  "7:00 AM - 8:30 AM",
-                  "8:30 AM - 10:00 AM",
-                  "10:15 AM - 11:45 AM",
-                  "11:45 AM - 12:45 PM"
-                ].map((time, idx) => (
-                  <tr key={idx} className="border-b border-green-100 last:border-0 hover:bg-white transition-colors">
-                    <td className="py-3 px-4 text-center text-xs font-bold text-gray-700 border-r border-green-100 bg-white/60">
-                      {time}
-                    </td>
-                    {Array.from({ length: 5 }).map((_, colIdx) => (
-                      <td key={colIdx} className="py-3 px-4 text-center border-r border-green-100 last:border-r-0">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                          <span className="text-xs font-medium text-gray-600">Disponible</span>
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
 
         {/* Turno Tarde */}
         <div className="bg-[#fffdf2] rounded-2xl border border-yellow-200 shadow-sm overflow-hidden">

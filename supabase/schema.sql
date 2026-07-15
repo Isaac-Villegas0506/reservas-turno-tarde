@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS reservas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   fecha DATE NOT NULL,
   aula_id INTEGER NOT NULL REFERENCES aulas(id) ON DELETE CASCADE,
-  turno TEXT NOT NULL DEFAULT 'mañana' CHECK (turno IN ('mañana', 'tarde')),
+  turno TEXT NOT NULL DEFAULT 'tarde' CHECK (turno IN ('mañana', 'tarde')),
   hora INTEGER NOT NULL CHECK (hora BETWEEN 1 AND 14),
   docente TEXT NOT NULL,
   grado TEXT NOT NULL,
@@ -61,8 +61,8 @@ ON CONFLICT (id) DO NOTHING;
 -- Cada repo/deploy comparte la misma BD, pero tiene su propia fila usando instance_id.
 CREATE TABLE IF NOT EXISTS app_settings (
   instance_id TEXT PRIMARY KEY,
-  turno TEXT NOT NULL DEFAULT 'mañana' CHECK (turno IN ('mañana', 'tarde')),
-  app_title TEXT NOT NULL DEFAULT 'Turno Mañana',
+  turno TEXT NOT NULL DEFAULT 'tarde' CHECK (turno IN ('mañana', 'tarde')),
+  app_title TEXT NOT NULL DEFAULT 'Turno Tarde',
   callmebot_phone TEXT,
   callmebot_api_key TEXT,
   callmebot_enabled BOOLEAN NOT NULL DEFAULT false,
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS app_settings (
 );
 
 INSERT INTO app_settings (instance_id, turno, app_title)
-VALUES ('aip-manana', 'mañana', 'Turno Mañana')
+VALUES ('aip-tarde', 'tarde', 'Turno Tarde')
 ON CONFLICT (instance_id) DO NOTHING;
 
 -- 6. Solicitudes de eliminación de reservas

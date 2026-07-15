@@ -81,7 +81,7 @@ export async function updateAppSettings(input: {
     const payload = {
       instance_id: APP_INSTANCE_ID,
       turno: input.turno,
-      app_title: input.app_title.trim() || (input.turno === 'mañana' ? 'Turno Mañana' : 'Turno Tarde'),
+      app_title: input.app_title.trim() || 'Turno Tarde',
       callmebot_phone: phone || null,
       callmebot_api_key: apiKey || null,
       callmebot_enabled: callmebotEnabled,

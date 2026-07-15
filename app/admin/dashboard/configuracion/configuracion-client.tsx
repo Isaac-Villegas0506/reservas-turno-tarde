@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, MessageCircle, Save, Sun, Sunset } from 'lucide-react';
+import { Bell, MessageCircle, Save } from 'lucide-react';
 import { updateAppSettings } from '@/lib/actions/settings';
 import { AdminSection, AdminShell } from '@/components/admin-shell';
 import { AppSettings, Turno } from '@/types';
@@ -14,7 +14,6 @@ interface ConfiguracionClientProps {
 export function ConfiguracionClient({ settings }: ConfiguracionClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [turno, setTurno] = useState<Turno>(settings.turno);
   const [appTitle, setAppTitle] = useState(settings.app_title);
   const [phone, setPhone] = useState(settings.callmebot_phone || '');
   const [apiKey, setApiKey] = useState(settings.callmebot_api_key || '');
@@ -22,18 +21,13 @@ export function ConfiguracionClient({ settings }: ConfiguracionClientProps) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const handleTurnoChange = (nextTurno: Turno) => {
-    setTurno(nextTurno);
-    setAppTitle(nextTurno === 'mañana' ? 'Turno Mañana' : 'Turno Tarde');
-  };
-
   const handleSubmit = () => {
     setMessage('');
     setError('');
 
     startTransition(async () => {
       const result = await updateAppSettings({
-        turno,
+        turno: 'tarde',
         app_title: appTitle,
         callmebot_phone: phone,
         callmebot_api_key: apiKey,
@@ -62,29 +56,8 @@ export function ConfiguracionClient({ settings }: ConfiguracionClientProps) {
       }
     >
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_420px]">
-        <AdminSection title="Turno del proyecto" description="Este valor cambia horarios, reservas, reportes y vista pública.">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => handleTurnoChange('mañana')}
-              className={`rounded-2xl border p-4 text-left transition-colors ${turno === 'mañana' ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
-            >
-              <Sun size={22} />
-              <p className="mt-3 font-bold">Turno Mañana</p>
-              <p className={`mt-1 text-sm ${turno === 'mañana' ? 'text-slate-300' : 'text-slate-500'}`}>07:15 a 12:45</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTurnoChange('tarde')}
-              className={`rounded-2xl border p-4 text-left transition-colors ${turno === 'tarde' ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
-            >
-              <Sunset size={22} />
-              <p className="mt-3 font-bold">Turno Tarde</p>
-              <p className={`mt-1 text-sm ${turno === 'tarde' ? 'text-slate-300' : 'text-slate-500'}`}>13:05 a 18:35</p>
-            </button>
-          </div>
-
-          <label className="mt-5 block">
+        <AdminSection title="Turno del proyecto" description="Este proyecto está configurado para el turno tarde de manera exclusiva.">
+          <label className="block">
             <span className="mb-1 block text-sm font-semibold text-slate-700">Título visible</span>
             <input
               value={appTitle}

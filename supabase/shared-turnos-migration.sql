@@ -19,7 +19,7 @@ SET turno = CASE WHEN hora BETWEEN 8 AND 14 THEN 'tarde' ELSE 'mañana' END
 WHERE turno IS NULL;
 
 ALTER TABLE reservas
-  ALTER COLUMN turno SET DEFAULT 'mañana',
+  ALTER COLUMN turno SET DEFAULT 'tarde',
   ALTER COLUMN turno SET NOT NULL;
 
 ALTER TABLE reservas
@@ -34,8 +34,8 @@ CREATE INDEX IF NOT EXISTS idx_reservas_turno_fecha_aula
 -- 3. Configuracion por instancia/repositorio
 CREATE TABLE IF NOT EXISTS app_settings (
   instance_id TEXT PRIMARY KEY,
-  turno TEXT NOT NULL DEFAULT 'mañana' CHECK (turno IN ('mañana', 'tarde')),
-  app_title TEXT NOT NULL DEFAULT 'Turno Mañana',
+  turno TEXT NOT NULL DEFAULT 'tarde' CHECK (turno IN ('mañana', 'tarde')),
+  app_title TEXT NOT NULL DEFAULT 'Turno Tarde',
   callmebot_phone TEXT,
   callmebot_api_key TEXT,
   callmebot_enabled BOOLEAN NOT NULL DEFAULT false,
@@ -43,11 +43,6 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-INSERT INTO app_settings (instance_id, turno, app_title)
-VALUES ('aip-manana', 'mañana', 'Turno Mañana')
-ON CONFLICT (instance_id) DO NOTHING;
-
--- Cuando crees el repo/deploy de tarde, puedes usar esta fila:
 INSERT INTO app_settings (instance_id, turno, app_title)
 VALUES ('aip-tarde', 'tarde', 'Turno Tarde')
 ON CONFLICT (instance_id) DO NOTHING;

@@ -20,22 +20,13 @@ La migración permite que el turno mañana y tarde compartan la misma base de da
 
 ## Instancia del repo
 
-Cada repo/deploy debe tener un identificador único:
-
-Repo mañana:
-
-```env
-NEXT_PUBLIC_APP_INSTANCE_ID=aip-manana
-```
-
-Repo tarde:
+Cada repo/deploy debe tener un identificador único. Por defecto el sistema viene configurado para:
 
 ```env
 NEXT_PUBLIC_APP_INSTANCE_ID=aip-tarde
 ```
 
-Luego entra a `Admin > Configuración` y elige el turno de ese repo. Esa elección se guarda en `app_settings`, así ambos repos pueden usar la misma Supabase.
-
+La elección se guarda en `app_settings`.
 `NEXT_PUBLIC_APP_TURNO` y `NEXT_PUBLIC_APP_TITLE` quedan como fallback inicial si la tabla todavía no existe.
 
 ## Desarrollo

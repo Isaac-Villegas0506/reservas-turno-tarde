@@ -113,7 +113,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F8FA] pb-20 lg:pb-0">
-      <Header fecha={selectedDate} turno={turno} title={appTitle} />
+      <Header fecha={selectedDate} title={appTitle} />
 
       <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-5 lg:flex-row lg:gap-6 lg:px-6 lg:py-7">
         <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:h-fit lg:w-[320px]">

@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { Utensils } from 'lucide-react';
 import { APP_TURNO } from '@/lib/app-config';
-import { HORARIOS_MANANA, HORARIOS_TARDE, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
+import { HORARIOS_TARDE, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
 import { Reserva, Turno } from '@/types';
 import { ScheduleSlot } from './schedule-slot';
 
@@ -50,9 +50,8 @@ export function ScheduleList({
     {} as Record<number, Reserva>
   );
 
-  const activeHorarios = turno === 'mañana' ? HORARIOS_MANANA : HORARIOS_TARDE;
-  const activeRecreo =
-    turno === 'mañana' ? RECREO_DESPUES_DE_HORA.manana : RECREO_DESPUES_DE_HORA.tarde;
+  const activeHorarios = HORARIOS_TARDE;
+  const activeRecreo = RECREO_DESPUES_DE_HORA.tarde;
 
   return (
     <AnimatePresence mode="wait">
