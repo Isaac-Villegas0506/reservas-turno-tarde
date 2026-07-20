@@ -61,7 +61,7 @@ export async function GET(request: Request) {
 
     const supabase = await createServiceClient();
     const { turno } = await getAppSettings();
-    const turnoApiKey = 'tarde';
+    const turnoApiKey = 'manana';
 
     // Verificar bloqueo
     const { data: bloqueo } = await supabase

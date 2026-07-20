@@ -25,7 +25,7 @@ export async function getAppSettings(): Promise<AppSettings> {
       .maybeSingle<AppSettings>();
 
     if (error) throw error;
-    if (data) return data;
+    if (data) return { ...data, turno: 'mañana' };
 
     const { data: created, error: insertError } = await supabase
       .from('app_settings')
@@ -80,8 +80,8 @@ export async function updateAppSettings(input: {
 
     const payload = {
       instance_id: APP_INSTANCE_ID,
-      turno: input.turno,
-      app_title: input.app_title.trim() || 'Turno Tarde',
+      turno: 'mañana',
+      app_title: input.app_title.trim() || 'Turno Mañana',
       callmebot_phone: phone || null,
       callmebot_api_key: apiKey || null,
       callmebot_enabled: callmebotEnabled,

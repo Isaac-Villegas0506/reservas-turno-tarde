@@ -18,11 +18,19 @@ import { getFeriado } from '@/lib/holidays';
 import { APP_TURNO } from '@/lib/app-config';
 import { Reserva, Bloqueo, Turno } from '@/types';
 
-export default function Home() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+function getNextReservationDate(date = new Date()) {
+  const nextDate = new Date(date);
+  nextDate.setHours(0, 0, 0, 0);
 
-  const [selectedDate, setSelectedDate] = useState<Date>(today);
+  const day = nextDate.getDay();
+  if (day === 6) nextDate.setDate(nextDate.getDate() + 2);
+  if (day === 0) nextDate.setDate(nextDate.getDate() + 1);
+
+  return nextDate;
+}
+
+export default function Home() {
+  const [selectedDate, setSelectedDate] = useState<Date>(() => getNextReservationDate());
   const [selectedAula, setSelectedAula] = useState<number>(1);
   const [selectedSlots, setSelectedSlots] = useState<number[]>([]);
   const [reservas, setReservas] = useState<Reserva[]>([]);
@@ -205,9 +213,7 @@ export default function Home() {
         aulaSeleccionada={selectedAula}
         onAulaChange={handleAulaChange}
         onHoy={() => {
-          const now = new Date();
-          now.setHours(0, 0, 0, 0);
-          setSelectedDate(now);
+          setSelectedDate(getNextReservationDate());
         }}
       />
     </div>

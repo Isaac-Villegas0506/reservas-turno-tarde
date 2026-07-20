@@ -1,8 +1,7 @@
 import { AppSettings } from '@/types';
 
 export function normalizeCallMeBotPhone(phone?: string | null) {
-  const digits = phone?.replace(/\D/g, '') || '';
-  return digits ? `+${digits}` : '';
+  return phone?.replace(/\D/g, '') || '';
 }
 
 export async function sendCallMeBotMessage(settings: AppSettings, message: string) {
