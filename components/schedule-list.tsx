@@ -3,7 +3,8 @@
 import { Fragment } from 'react';
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { Utensils } from 'lucide-react';
-import { HORARIOS_MANANA, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
+import { APP_TURNO } from '@/lib/app-config';
+import { HORARIOS_TARDE, RECREO_DESPUES_DE_HORA } from '@/lib/schedule';
 import { Reserva, Turno } from '@/types';
 import { ScheduleSlot } from './schedule-slot';
 
@@ -36,6 +37,7 @@ export function ScheduleList({
   selectedSlots,
   isBlocked,
   aulaKey,
+  turno = APP_TURNO,
   onToggleSlot,
   onRequestDelete,
   onViewPendingRequest,
@@ -48,8 +50,8 @@ export function ScheduleList({
     {} as Record<number, Reserva>
   );
 
-  const activeHorarios = HORARIOS_MANANA;
-  const activeRecreo = RECREO_DESPUES_DE_HORA.manana;
+  const activeHorarios = HORARIOS_TARDE;
+  const activeRecreo = RECREO_DESPUES_DE_HORA.tarde;
 
   return (
     <AnimatePresence mode="wait">

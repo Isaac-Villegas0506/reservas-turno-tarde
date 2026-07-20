@@ -35,7 +35,7 @@ export interface SlotHorario {
 
 export type SlotEstado = 'disponible' | 'reservado' | 'seleccionado';
 
-export type Turno = 'mañana';
+export type Turno = 'tarde';
 
 export interface AppSettings {
   instance_id: string;

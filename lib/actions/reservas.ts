@@ -10,14 +10,6 @@ import { APP_INSTANCE_ID } from '@/lib/app-config';
 import { ActionResult, Reserva, SolicitudEliminacion } from '@/types';
 import { revalidatePath } from 'next/cache';
 
-type ReservaConSolicitudes = Reserva & {
-  solicitudes_eliminacion?: Array<{
-    estado: string;
-    solicitante: string;
-    created_at: string;
-  }>;
-};
-
 export async function getReservasPorFechaYAula(
   fecha: string,
   aulaId: number
@@ -38,9 +30,9 @@ export async function getReservasPorFechaYAula(
 
     if (error) throw error;
 
-    const reservasConEstado = (data as ReservaConSolicitudes[] | null)?.map((r) => {
+    const reservasConEstado = data?.map((r: any) => {
       const pending = r.solicitudes_eliminacion?.find(
-        (s) => s.estado === 'pendiente'
+        (s: any) => s.estado === 'pendiente'
       );
       return {
         ...r,
